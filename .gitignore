@@ -2,5 +2,5 @@ data/raw/
 __pycache__/
 .venv/
 .streamlit/secrets.toml
-.claude/settings.local.json
+.claude/
 PLAN.md
