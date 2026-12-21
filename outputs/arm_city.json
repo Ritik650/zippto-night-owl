@@ -1,0 +1,90 @@
+[
+ {
+  "city": "Bengaluru",
+  "grp": "control",
+  "users": 7119,
+  "city_users": 14374.0,
+  "orders_pu": 0.6645596292,
+  "cm_pu": 41.0901769631,
+  "cm_se": 1.1712315782,
+  "cm_ref_pu": 31.9860485742,
+  "cm_ref_se": 1.1800869454
+ },
+ {
+  "city": "Bengaluru",
+  "grp": "free_delivery",
+  "users": 7255,
+  "city_users": 14374.0,
+  "orders_pu": 0.7359062715,
+  "cm_pu": 28.237533756,
+  "cm_se": 0.880921129,
+  "cm_ref_pu": 18.7278342385,
+  "cm_ref_se": 0.9435525032
+ },
+ {
+  "city": "Gurugram",
+  "grp": "control",
+  "users": 3798,
+  "city_users": 7527.0,
+  "orders_pu": 0.6279620853,
+  "cm_pu": 38.3549521327,
+  "cm_se": 1.5812331805,
+  "cm_ref_pu": 29.730231227,
+  "cm_ref_se": 1.6601243153
+ },
+ {
+  "city": "Gurugram",
+  "grp": "free_delivery",
+  "users": 3729,
+  "city_users": 7527.0,
+  "orders_pu": 0.7653526415,
+  "cm_pu": 27.9291874497,
+  "cm_se": 1.2533831899,
+  "cm_ref_pu": 18.6219415393,
+  "cm_ref_se": 1.3618800273
+ },
+ {
+  "city": "Hyderabad",
+  "grp": "control",
+  "users": 3731,
+  "city_users": 7458.0,
+  "orders_pu": 0.6448673278,
+  "cm_pu": 40.8056987403,
+  "cm_se": 1.64616523,
+  "cm_ref_pu": 34.4207858483,
+  "cm_ref_se": 1.628854426
+ },
+ {
+  "city": "Hyderabad",
+  "grp": "free_delivery",
+  "users": 3727,
+  "city_users": 7458.0,
+  "orders_pu": 0.7123691977,
+  "cm_pu": 26.5784179233,
+  "cm_se": 1.2135731424,
+  "cm_ref_pu": 17.3541115106,
+  "cm_ref_se": 1.3248746649
+ },
+ {
+  "city": "Mumbai",
+  "grp": "control",
+  "users": 6254,
+  "city_users": 12641.0,
+  "orders_pu": 0.6503038056,
+  "cm_pu": 40.2748401343,
+  "cm_se": 1.243671753,
+  "cm_ref_pu": 31.4850767829,
+  "cm_ref_se": 1.2090274557
+ },
+ {
+  "city": "Mumbai",
+  "grp": "free_delivery",
+  "users": 6387,
+  "city_users": 12641.0,
+  "orders_pu": 0.7681227493,
+  "cm_pu": 28.0099529043,
+  "cm_se": 0.9327631218,
+  "cm_ref_pu": 17.9023233443,
+  "cm_ref_se": 1.0534140192
+ }
+]

@@ -1,0 +1,354 @@
+{
+ "answers": {
+  "Q1 orders": 316981,
+  "Q2 Bengaluru": 32123772,
+  "Q2 Mumbai": 29164027,
+  "Q2 Gurugram": 17017373,
+  "Q2 Hyderabad": 16815853,
+  "Q3 night_share_pct": 16.89,
+  "Q4 night": 475.08,
+  "Q4 day": 575.3,
+  "Q5 night": 80.31,
+  "Q5 day": 66.58,
+  "Q6 night": -21.52,
+  "Q6 day": 97.17,
+  "Q7 Hyderabad": -52.14,
+  "Q7 Gurugram": -50.65,
+  "Q7 Mumbai": -9.41,
+  "Q7 Bengaluru": -1.77,
+  "Q8 repeat_pct": 85.72,
+  "Q8 night_customers": 8968,
+  "Q9 night": 2.72,
+  "Q9 day": 1.81,
+  "Q10 duplicate_rows": 3702,
+  "Q11 utc_rows": 102224,
+  "Q12 free_delivery": 0.7467,
+  "Q12 control": 0.6501,
+  "Q12 lift_pct": 14.85
+ },
+ "pandas": {
+  "Q1 orders": "Q1 delivered",
+  "Q3 night_share_pct": "Q3 night share %",
+  "Q4 night": "Q4 AOV night",
+  "Q4 day": "Q4 AOV day",
+  "Q5 night": "Q5 on-time night %",
+  "Q5 day": "Q5 on-time day %",
+  "Q6 night": "Q6 CM night",
+  "Q6 day": "Q6 CM day",
+  "Q7 worst city": "Q7 worst city",
+  "Q8 repeat_pct": "Q8 repeat %",
+  "Q9 night": "Q9 refund night %",
+  "Q9 day": "Q9 refund day %",
+  "Q10 duplicate_rows": "Q10 duplicates",
+  "Q11 utc_rows": "Q11 UTC rows",
+  "Q12 free_delivery": "Q12 free",
+  "Q12 control": "Q12 control",
+  "Q12 lift_pct": "Q12 lift %"
+ },
+ "views": [
+  {
+   "filters": {
+    "bands": [
+     "Night 00-04"
+    ]
+   },
+   "expect": {
+    "orders": 29343.0,
+    "gmv": 13940154.26,
+    "aov": 475.08,
+    "cm": -21.52,
+    "repeat_rate": 85.72,
+    "on_time": 80.31
+   }
+  },
+  {
+   "filters": {
+    "bands": [
+     "Morning 06-12",
+     "Afternoon 12-18",
+     "Evening 18-22",
+     "Late 22-24"
+    ]
+   },
+   "expect": {
+    "orders": 144383.0,
+    "gmv": 83063651.18,
+    "aov": 575.3,
+    "cm": 97.17,
+    "repeat_rate": 80.2,
+    "on_time": 66.58
+   }
+  },
+  {
+   "filters": {
+    "bands": [
+     "Night 00-04"
+    ],
+    "cities": [
+     "Hyderabad"
+    ]
+   },
+   "expect": {
+    "orders": 5061.0,
+    "gmv": 2420228.8,
+    "aov": 478.21,
+    "cm": -52.14,
+    "repeat_rate": 84.68,
+    "on_time": 80.08
+   }
+  },
+  {
+   "filters": {
+    "bands": [
+     "Night 00-04"
+    ],
+    "cities": [
+     "Hyderabad"
+    ],
+    "group": "Control"
+   },
+   "expect": {
+    "orders": 2406.0,
+    "gmv": 1156816.35,
+    "aov": 480.8,
+    "cm": -38.24,
+    "repeat_rate": 81.96,
+    "on_time": 81.09
+   }
+  },
+  {
+   "filters": {
+    "bands": [
+     "Night 00-04"
+    ],
+    "group": "Free delivery"
+   },
+   "expect": {
+    "orders": 15754.0,
+    "gmv": 7491593.21,
+    "aov": 475.54,
+    "cm": -32.91,
+    "repeat_rate": 88.11,
+    "on_time": 80.36
+   }
+  },
+  {
+   "filters": {
+    "bands": [
+     "Night 00-04"
+    ],
+    "cities": [
+     "Bengaluru"
+    ],
+    "weeks": [
+     16,
+     16
+    ]
+   },
+   "expect": {
+    "orders": 1223.0,
+    "gmv": 591800.73,
+    "aov": 483.89,
+    "cm": -0.67,
+    "repeat_rate": 17.8,
+    "on_time": 80.05
+   }
+  },
+  {
+   "filters": {
+    "weeks": [
+     1,
+     16
+    ]
+   },
+   "expect": {
+    "orders": 316981.0,
+    "gmv": 179631206.2,
+    "aov": 566.69,
+    "cm": 86.32,
+    "repeat_rate": 93.25,
+    "on_time": 67.82
+   }
+  },
+  {
+   "filters": {
+    "bands": [
+     "Evening 18-22"
+    ],
+    "cities": [
+     "Mumbai",
+     "Gurugram"
+    ],
+    "weeks": [
+     9,
+     12
+    ]
+   },
+   "expect": {
+    "orders": 11978.0,
+    "gmv": 6904054.69,
+    "aov": 576.39,
+    "cm": 98.31,
+    "repeat_rate": 32.23,
+    "on_time": 65.8
+   }
+  }
+ ],
+ "plans": {
+  "Today: half the users get free delivery": -631513,
+  "Free delivery for everyone": -892395,
+  "₹25 fee for everyone, all 16 stores": -368029,
+  "Recommended: ₹25 fee, only Bengaluru and Mumbai": 69344,
+  "Pilot: ₹25 fee, Gurugram and Hyderabad on 2 stores each, 85% of orders kept": 58217
+ },
+ "screen": {
+  "overview": [
+   "29,343",
+   "₹1.39 cr",
+   "₹475.08",
+   "−₹21.52",
+   "85.7%",
+   "80.3%"
+  ],
+  "what_if": [
+   "+₹0.69 lakh",
+   "+₹7.01 lakh",
+   "17,773"
+  ]
+ },
+ "report": [
+  "316,981",
+  "3,702",
+  "102,224",
+  "16.89%",
+  "475.08",
+  "575.30",
+  "80.31%",
+  "66.58%",
+  "21.52",
+  "97.17",
+  "52.14",
+  "85.72%",
+  "2.72%",
+  "1.81%",
+  "0.7467",
+  "0.6501",
+  "14.85%",
+  "6.32 lakh",
+  "0.69 lakh"
+ ],
+ "experiment": {
+  "users_free": 21098,
+  "users_control": 20902,
+  "conversion_pct": [
+   21.53,
+   21.18,
+   0.35,
+   -0.43,
+   1.14
+  ],
+  "night_orders_per_user": [
+   0.7467,
+   0.6501,
+   0.0966,
+   0.067,
+   0.1262
+  ],
+  "night_orders_lift_pct": [
+   14.9,
+   10.0,
+   19.7
+  ],
+  "night_margin_per_user": [
+   27.82,
+   40.3,
+   -12.48,
+   -14.16,
+   -10.8
+  ],
+  "night_margin_change_pct": [
+   -31.0,
+   -34.4,
+   -27.6
+  ],
+  "day_orders_per_user": [
+   3.4539,
+   3.4213,
+   0.0326,
+   -0.026,
+   0.0912
+  ],
+  "night_aov": [
+   475.54,
+   474.54,
+   0.99,
+   -4.21,
+   6.19
+  ],
+  "balance_smd": {
+   "pre": -0.002,
+   "tenure": -0.026,
+   "no_pre": -0.031
+  },
+  "adjusted_night_orders_effect": [
+   0.0969,
+   0.0673,
+   0.1266
+  ],
+  "weekly_lift_pct": [
+   36.6,
+   27.2,
+   12.0,
+   14.4,
+   10.2,
+   12.5,
+   7.5,
+   0.0
+  ],
+  "weekly_lift_lo": [
+   26.6,
+   17.9,
+   3.8,
+   5.9,
+   1.9,
+   4.2,
+   -0.7,
+   -7.5
+  ],
+  "weekly_lift_hi": [
+   46.5,
+   36.5,
+   20.2,
+   22.9,
+   18.5,
+   20.8,
+   15.6,
+   7.4
+  ],
+  "breakeven_lift_pct": 66.4,
+  "weekly_retention_pct": [
+   34.0,
+   33.2,
+   31.8,
+   31.6,
+   32.3,
+   31.5,
+   31.8
+  ],
+  "day_order_change_night_vs_others": [
+   -0.053,
+   -0.114,
+   0.008,
+   0.089
+  ],
+  "forecast_weeks_17_20": [
+   3473,
+   3458,
+   3447,
+   3439
+  ],
+  "forecast_total": 13817,
+  "forecast_total_fee_for_all": 13653,
+  "backtest_error_pct": 2.0
+ }
+}
