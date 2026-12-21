@@ -1,0 +1,169 @@
+{
+ "funnel": [
+  {
+   "step": "Raw rows",
+   "rows": 340249
+  },
+  {
+   "step": "One row per order_id",
+   "rows": 336547
+  },
+  {
+   "step": "Test orders removed",
+   "rows": 335647
+  },
+  {
+   "step": "Refund rows moved onto their orders",
+   "rows": 325642
+  },
+  {
+   "step": "Cancelled orders left out",
+   "rows": 316981
+  }
+ ],
+ "removed": {
+  "duplicates": 3702,
+  "tests": 900,
+  "refund_rows": 10005,
+  "cancelled": 8661
+ },
+ "issues": [
+  {
+   "issue": "Duplicates",
+   "rows": 3702,
+   "detail": "1,133 exact, 2,569 near",
+   "fix": "Keep one row per order_id",
+   "proof": "Once city and time are fixed, the copies agree: 0 of 3,702 differ. Matching on every column would find only 1,133.",
+   "note": "Removed before test orders. Removing test orders first gives 3,685."
+  },
+  {
+   "issue": "City spellings",
+   "rows": 102359,
+   "detail": "9 variants",
+   "fix": "Map to 4 names",
+   "proof": "After mapping, each order's city is checked against its store's city: 0 mismatches, 0 left unmapped.",
+   "spellings": [
+    {
+     "raw": "Bombay",
+     "clean": "Mumbai",
+     "rows": 15687
+    },
+    {
+     "raw": "mumbai",
+     "clean": "Mumbai",
+     "rows": 15577
+    },
+    {
+     "raw": "bengaluru ",
+     "clean": "Bengaluru",
+     "rows": 11624
+    },
+    {
+     "raw": "Bangalore",
+     "clean": "Bengaluru",
+     "rows": 11578
+    },
+    {
+     "raw": "BLR",
+     "clean": "Bengaluru",
+     "rows": 11501
+    },
+    {
+     "raw": "Gurgaon",
+     "clean": "Gurugram",
+     "rows": 9228
+    },
+    {
+     "raw": "gurugram",
+     "clean": "Gurugram",
+     "rows": 9088
+    },
+    {
+     "raw": "hyderabad ",
+     "clean": "Hyderabad",
+     "rows": 9041
+    },
+    {
+     "raw": "Hyd",
+     "clean": "Hyderabad",
+     "rows": 9035
+    }
+   ]
+  },
+  {
+   "issue": "UTC timestamps",
+   "rows": 102224,
+   "detail": "102,224 from legacy_pos, 0 from the app",
+   "fix": "Add 330 minutes",
+   "proof": "1,547 orders were logged by both systems. Every pair is exactly 330 minutes apart. After the fix, 0 orders fall between 04:00 and 06:00, when stores are shut, and 0 night orders come before launch. Without it, 8,714 and 3,438."
+  },
+  {
+   "issue": "Refund rows",
+   "rows": 10128,
+   "detail": "10,005 unique",
+   "fix": "Join to the order on its ID",
+   "proof": "10,005 of 10,005 link to an order (0 of them not delivered). Each is exactly 6 hours after its order. Larger than their order: 0."
+  },
+  {
+   "issue": "Test orders",
+   "rows": 917,
+   "detail": "1 customer",
+   "fix": "Remove",
+   "proof": "All from customer C_TEST_QA, GMV ₹1. Untagged orders from that customer: 0. Smallest real order: ₹53.51."
+  },
+  {
+   "issue": "Cancelled orders",
+   "rows": 8793,
+   "detail": "8,661 after duplicates and tests",
+   "fix": "Leave out",
+   "proof": "The questions ask for delivered orders. Cancelled rows with a delivery time: 0 of 8,793."
+  }
+ ],
+ "clean": [
+  {
+   "check": "Missing values in delivered orders",
+   "rows": 0,
+   "note": "Blank cells in all raw rows: promo_code 280,899, delivered_minutes 18,921. A blank promo_code means no promo was used."
+  },
+  {
+   "check": "Unknown stores",
+   "rows": 0,
+   "note": null
+  },
+  {
+   "check": "Unknown riders",
+   "rows": 0,
+   "note": null
+  },
+  {
+   "check": "Unknown customers",
+   "rows": 0,
+   "note": "Not counting C_TEST_QA, the test customer."
+  },
+  {
+   "check": "Orders before the customer signed up",
+   "rows": 0,
+   "note": null
+  },
+  {
+   "check": "Discounts above 15% of GMV or ₹75",
+   "rows": 0,
+   "note": "Allowing one paisa for rounding. Real orders only."
+  },
+  {
+   "check": "Night orders at stores not open at night",
+   "rows": 0,
+   "note": null
+  },
+  {
+   "check": "Store-nights with no orders",
+   "rows": 0,
+   "note": "Out of 896 (16 stores × 56 nights)."
+  },
+  {
+   "check": "Customers in both experiment groups",
+   "rows": 0,
+   "note": null
+  }
+ ]
+}
