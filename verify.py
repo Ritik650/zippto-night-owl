@@ -1,4 +1,4 @@
-"""python verify.py  (run build.py first)  -> rebuilds the answers in pandas (no SQL) and shows what each answer becomes if one cleaning step is skipped."""
+"""python verify.py  (run build.py first)  -> rebuilds the answers in pandas (no SQL) and shows what each answer becomes if one cleaning step is skipped. Saves the table to outputs/skip_fix.json."""
 import sys, json, numpy as np, pandas as pd
 sys.stdout.reconfigure(encoding='utf-8'); R = 'data/raw'; raw = pd.read_csv(f'{R}/orders.csv', dtype=str, keep_default_na=False); cost = json.load(open(f'{R}/cost_sheet.json'))
 rider = pd.read_csv(f'{R}/cost_rider_by_hour.csv').set_index('hour').rider_cost_per_order; stores = pd.read_csv(f'{R}/stores.csv'); ab = pd.read_csv(f'{R}/experiment_assignment.csv')
@@ -27,4 +27,5 @@ def answers(fix_utc=True, dedup='order_id', drop_tests=True, link_refunds=True, 
 
 if __name__ == '__main__':
     t = pd.DataFrame({'correct':answers(), 'UTC not fixed':answers(fix_utc=False), 'exact-row dedup':answers(dedup='exact row'), 'tests kept':answers(drop_tests=False), 'refund by own time':answers(link_refunds=False), 'cancelled kept':answers(drop_cancelled=False)})
+    t.to_json('outputs/skip_fix.json', indent=1, force_ascii=False)   # the dashboard's "skip this fix" switch reads this
     print(t.map(lambda v: v if isinstance(v,str) else f'{v:,.4f}' if abs(v) < 1 else f'{v:,.2f}'.removesuffix('.00')).to_string())
