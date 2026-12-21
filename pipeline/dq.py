@@ -1,8 +1,8 @@
-"""python dq.py  (run build.py first)  -> outputs/dq.json: each data issue with the rows it affects, the fix and the proof, plus what was checked and found clean.
+"""python -m pipeline.dq  (run pipeline.build first)  -> outputs/dq.json: each data issue with the rows it affects, the fix and the proof, plus what was checked and found clean.
 Every count is read from the data by the same cleaning SQL the answers use. Nothing is typed in."""
 import json, sys, duckdb
 sys.stdout.reconfigure(encoding='utf-8'); con = duckdb.connect()
-con.execute(open('night_owl.sql', encoding='utf8').read().replace('${DATA}', 'data/raw').split('-- ========== THE 12')[0])
+con.execute(open('sql/night_owl.sql', encoding='utf8').read().replace('${DATA}', 'data/raw').split('-- ========== THE 12')[0])
 con.execute("create table riders as select * from read_csv('data/raw/riders.csv')")
 one = lambda s: con.execute(s).fetchone()
 n = lambda v: f'{v:,}'

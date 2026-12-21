@@ -1,5 +1,6 @@
 """Shared by every page: data connection, filter row, KPI card definitions."""
-import json, streamlit as st, metrics as m, figures as fig
+import json, streamlit as st
+from core import metrics as m, figures as fig
 CFG = {'displayModeBar': False}
 @st.cache_resource
 def _db(): return m.connect()

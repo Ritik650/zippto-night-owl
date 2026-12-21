@@ -1,4 +1,6 @@
-import pandas as pd, streamlit as st, metrics as m, figures as fig, ui
+import pandas as pd, streamlit as st
+from core import metrics as m, figures as fig
+from dashboard import ui
 
 st.title('What would make nights pay?'); st.markdown('Orders and margins come from the experiment: the control group already pays ₹25, so scaling it up shows a world where everyone does.')
 l, r = st.columns([1, 2.1], gap='large')

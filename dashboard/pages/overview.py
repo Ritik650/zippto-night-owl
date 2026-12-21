@@ -1,4 +1,6 @@
-import pandas as pd, streamlit as st, metrics as m, figures as fig, ui
+import pandas as pd, streamlit as st
+from core import metrics as m, figures as fig
+from dashboard import ui
 con = ui.con()
 
 def drill(f):

@@ -1,4 +1,4 @@
-"""The only place a KPI is computed. The dashboard, the chat and check.py all import from here."""
+"""The only place a KPI is computed. The dashboard, the report, the chat and tests/check.py all import from here."""
 import json, duckdb
 BANDS = ['Night 00-04', 'Morning 06-12', 'Afternoon 12-18', 'Evening 18-22', 'Late 22-24']
 CITIES = ['Bengaluru', 'Mumbai', 'Gurugram', 'Hyderabad']

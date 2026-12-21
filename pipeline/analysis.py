@@ -1,8 +1,8 @@
-"""python analysis.py  (run build.py first)  -> writes answer_table.md, prints DQ log, experiment readout, policy P&L, forecast.
+"""python -m pipeline.analysis  (run pipeline.build first)  -> writes outputs/answer_table.md, prints DQ log, experiment readout, policy P&L, forecast.
 Needs: pip install duckdb pandas scipy statsmodels"""
 import re, sys, math, duckdb, numpy as np, pandas as pd, statsmodels.formula.api as smf
 from scipy.optimize import curve_fit
-sys.stdout.reconfigure(encoding='utf-8'); con = duckdb.connect(); sql = open('night_owl.sql', encoding='utf8').read().replace('${DATA}', 'data/raw')
+sys.stdout.reconfigure(encoding='utf-8'); con = duckdb.connect(); sql = open('sql/night_owl.sql', encoding='utf8').read().replace('${DATA}', 'data/raw')
 clean, qs = sql.split('-- ========== THE 12 QUESTIONS ==========')
 con.execute(clean); df = lambda s: con.execute(s).df()
 
@@ -14,7 +14,7 @@ for q, title, body in re.findall(r'-- (Q\d+): (.*)\n([\s\S]*?;)', qs):
     r = df(body); print(f'\n{q} {title}\n{r.to_string(index=False)}')
     out.append(f"## {q}. {title}\n\n{tbl(r)}\n\n```sql\n{body}\n```\n")
 m2 = df('select * from unit_econ'); print('\nM2 margin per order\n', m2.to_string(index=False)); out.append('## M2. Margin build-up per order, by hour band and city (view `unit_econ`)\n\n'+tbl(m2)+'\n')
-open('answer_table.md', 'w', encoding='utf8').write('\n'.join(out))
+open('outputs/answer_table.md', 'w', encoding='utf8').write('\n'.join(out))
 
 # ---- M1 data-quality funnel
 print('\nDQ', df("""select (select count(*) from raw) raw, (select count(*) from dedup) after_dedup, (select count(*) from dedup where not is_test) after_tests,

@@ -1,4 +1,4 @@
-"""python build.py  -> unpacks data/*night_owl*.zip into data/raw, then writes data/orders.parquet, data/store_nights.parquet and outputs/arm_city.json (everything the dashboard reads)."""
+"""python -m pipeline.build  -> unpacks data/*night_owl*.zip into data/raw, then writes data/orders.parquet, data/store_nights.parquet and outputs/arm_city.json (everything the dashboard reads)."""
 import json, zipfile, duckdb
 from pathlib import Path
 RAW = Path('data/raw'); Path('outputs').mkdir(exist_ok=True)
@@ -6,7 +6,7 @@ if not (RAW/'orders.csv').exists():
     z = sorted(Path('data').glob('*night_owl*.zip')); assert z, 'Put the dataset zip in data/ first'
     zipfile.ZipFile(z[-1]).extractall(RAW)
 con = duckdb.connect()
-con.execute(open('night_owl.sql', encoding='utf8').read().replace('${DATA}', RAW.as_posix()).split('-- ========== THE 12')[0])
+con.execute(open('sql/night_owl.sql', encoding='utf8').read().replace('${DATA}', RAW.as_posix()).split('-- ========== THE 12')[0])
 con.execute("""copy (select *, case when hr<4 then 'Night 00-04' when hr<12 then 'Morning 06-12' when hr<18 then 'Afternoon 12-18' when hr<22 then 'Evening 18-22' else 'Late 22-24' end band,
   if(is_night and post, 2300.0/count(*) over (partition by store_id, dt, is_night), 0) store_alloc   -- each store-night's 2,300 spread over its own orders, so any filter still adds up
   from orders order by ts) to 'data/orders.parquet' (format parquet, compression zstd)""")

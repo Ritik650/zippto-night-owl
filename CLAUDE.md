@@ -4,15 +4,29 @@ Settles whether Zippto should keep midnight to 4 AM delivery. Three deliverables
 
 ## Commands
 
+Run everything from the repo root.
+
 | Command | What it does |
 |---|---|
-| `python build.py` | Unpacks the dataset zip in `data/` and writes the files the dashboard reads |
-| `python analysis.py` | Writes `answer_table.md`; prints the experiment, break-even and forecast |
-| `python verify.py` | Rebuilds the answers in pandas; shows what changes if a cleaning step is skipped |
-| `python check.py` | Compares SQL, pandas, metrics and every dashboard page with `locked.json` |
-| `python check.py --final` | Also checks that the report contains the right numbers |
+| `python -m pipeline.build` | Unpacks the dataset zip in `data/` and writes the files the dashboard reads |
+| `python -m pipeline.dq` | Writes the data-quality log, `outputs/dq.json` |
+| `python -m pipeline.analysis` | Writes `outputs/answer_table.md`; prints the experiment, break-even and forecast |
+| `python -m pipeline.verify` | Rebuilds the answers in pandas; saves what changes if a cleaning step is skipped |
+| `python -m tests.check` | Compares SQL, pandas, metrics and every dashboard page with `tests/locked.json` |
+| `python -m tests.check --final` | Also checks that the report contains the right numbers |
 | `streamlit run app.py` | Runs the dashboard |
 | `python report/make_pdf.py` | Builds `report/report.pdf` from `report/report.md` |
+
+## Where things go
+
+| Folder | Contents |
+|---|---|
+| `sql/` | `night_owl.sql`: cleaning, the margin view and the 12 queries |
+| `pipeline/` | Scripts that read the data and write `outputs/`. A new one, `pipeline/x.py`, runs as `python -m pipeline.x` |
+| `core/` | Code shared by the dashboard, report and chat: `metrics.py`, `figures.py`, and the chat's `ask.py` |
+| `dashboard/` | `ui.py`, plus one file per page in `dashboard/pages/`, registered in `app.py` |
+| `tests/` | `check.py`, `locked.json`, and the chat's scoring script |
+| `data/`, `outputs/`, `report/`, `docs/` | Dataset and dashboard tables; generated results; the report; the AI log |
 
 ## Definitions from the brief (never change these)
 
@@ -34,8 +48,8 @@ Settles whether Zippto should keep midnight to 4 AM delivery. Three deliverables
 
 ## Rules
 
-1. `python check.py` must print PASS before every commit. Never edit `locked.json` to make it pass. Only add to it.
-2. Every KPI comes from `metrics.py`, every chart from `figures.py`. Pages and the report don't calculate their own.
+1. `python -m tests.check` must print PASS before every commit. Never edit `tests/locked.json` to make it pass. Only add to it.
+2. Every KPI comes from `core/metrics.py`, every chart from `core/figures.py`. Pages and the report don't calculate their own.
 3. The experiment is read per assigned customer, including customers who never ordered at night. Always show the 95% range.
 4. Colours: night blue, day grey, free delivery violet, control grey, gain green, loss red. No chart has two y-axes.
 5. Write for a CFO: short sentences, ₹ and lakh, no jargon without an explanation.

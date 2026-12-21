@@ -1,4 +1,4 @@
-"""python verify.py  (run build.py first)  -> rebuilds the answers in pandas (no SQL) and shows what each answer becomes if one cleaning step is skipped. Saves the table to outputs/skip_fix.json."""
+"""python -m pipeline.verify  (run pipeline.build first)  -> rebuilds the answers in pandas (no SQL) and shows what each answer becomes if one cleaning step is skipped. Saves the table to outputs/skip_fix.json."""
 import sys, json, numpy as np, pandas as pd
 sys.stdout.reconfigure(encoding='utf-8'); R = 'data/raw'; raw = pd.read_csv(f'{R}/orders.csv', dtype=str, keep_default_na=False); cost = json.load(open(f'{R}/cost_sheet.json'))
 rider = pd.read_csv(f'{R}/cost_rider_by_hour.csv').set_index('hour').rider_cost_per_order; stores = pd.read_csv(f'{R}/stores.csv'); ab = pd.read_csv(f'{R}/experiment_assignment.csv')

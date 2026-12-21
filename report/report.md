@@ -6,7 +6,7 @@
 
 ## Data quality
 
-**340,249 raw rows became 316,981 delivered orders.** Six problems were fixed, and the data itself proves each fix. Every count below comes from `dq.py` (saved in `outputs/dq.json`) and the comparison from `verify.py` (saved in `outputs/skip_fix.json`).
+**340,249 raw rows became 316,981 delivered orders.** Six problems were fixed, and the data itself proves each fix. Every count below comes from `pipeline/dq.py` (saved in `outputs/dq.json`) and the comparison from `pipeline/verify.py` (saved in `outputs/skip_fix.json`).
 
 | Step | Rows removed | Rows left |
 |---|---|---|
@@ -51,7 +51,7 @@ The 9 spellings were Bombay and mumbai (Mumbai), "bengaluru " with a trailing sp
 
 ### What each fix changes
 
-`verify.py` rebuilds every answer in pandas, without SQL, and then skips one fix at a time. The answers it moves most:
+`pipeline/verify.py` rebuilds every answer in pandas, without SQL, and then skips one fix at a time. The answers it moves most:
 
 | Fix skipped | Answer | Correct | With the fix skipped |
 |---|---|---|---|

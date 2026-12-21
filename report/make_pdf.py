@@ -1,4 +1,4 @@
-"""python report/make_pdf.py  -> report/report.pdf from report/report.md. A line <!-- chart:NAME --> becomes that chart, drawn by figures.py.
+"""python report/make_pdf.py  -> report/report.pdf from report/report.md. A line <!-- chart:NAME --> becomes that chart, drawn by core/figures.py.
 Once: pip install playwright && playwright install chromium"""
 import json, re, sys
 from pathlib import Path
@@ -6,7 +6,7 @@ import markdown
 from plotly.offline import get_plotlyjs
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, '.'); sys.stdout.reconfigure(encoding='utf-8')
-import figures as fig, metrics as m
+from core import figures as fig, metrics as m
 con = m.connect(); N = ['Night 00-04']; k = m.kpis(con, bands=N); c = m.by(con, 'city', bands=N).set_index('k').reindex(m.CITIES); arms = json.load(open('outputs/arm_city.json'))
 CHARTS = {'breakeven': lambda: fig.breakeven(m.CITIES, (c.orders/224).tolist(), 2300/k['cm_before_store'], 2300/m.kpis(con, bands=N, group='Control')['cm_before_store']),
           'plan': lambda: fig.pnl(m.simulate(arms, 'all', {'Gurugram': 0, 'Hyderabad': 0}))}   # add one entry per chart
