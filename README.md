@@ -20,8 +20,8 @@ Charge everyone the ₹25 night fee, and run nights only where stores are busy e
 | Hyderabad | **Stop** | 21 | 36 |
 
 - **The CFO is right that nights lose money:** ₹21.52 an order.
-- **Growth is right that customers come back:** about a third of launch-week night customers order at night again in each later week. But nights don't lift day orders.
-- **Free delivery is the wrong tool:** it lifted night orders 14.9%, needed 66% to pay for itself, and had worn off by week 8.
+- **Growth is right that customers come back:** about a third of launch-week night customers order at night again in each later week. But random ordering would give almost the same, so it isn't proof of a habit, and nights don't lift day orders.
+- **Free delivery is the wrong tool:** it lifted night orders 14.9% and needed 66% to pay for itself. The lift also shrank, from 22.4% in the first four weeks to 7.5% in the last four.
 
 ![The What if page: where the improvement comes from, and the plan tested under eight costings](docs/what-if.png)
 

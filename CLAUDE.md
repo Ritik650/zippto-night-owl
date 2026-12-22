@@ -69,5 +69,9 @@ Run everything from the repo root.
 - "Mumbai works." It is too close to call, so the decision is keep Bengaluru, prove Mumbai in 4 weeks, stop Gurugram and Hyderabad.
 - "The control group shows what each city would earn." Its orders share store cost with free-delivery orders. Use `simulate()` instead.
 - "Night orders are proven to be extra." No group went without nights, so this rests on before-and-after data.
-- "Free delivery builds a habit." It brought in no measurable new night customers, and its effect was gone by week 8.
+- "Free delivery builds a habit." It brought in no measurable new night customers, and its lift shrank by two thirds.
+- "The lift was gone by week 8." One week is too noisy. Use weeks 5 to 8 (+7.5%) and weeks 7 and 8 (+3.7%, which can't be told apart from zero).
+- "86% repeat, so nights build a habit." Random ordering gives almost the same rate.
+- "Orders will move to the next store." No store has closed. Say that customers don't belong to a store and that distance leaves no trace, never that it is proven.
+- "The 2 AM rule is right 93% of the time." No store in Gurugram or Hyderabad ever reached the target. Quote 87% against 75%, for Bengaluru and Mumbai.
 - "The forecast is accurate." It was tested on two weeks.

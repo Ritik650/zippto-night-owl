@@ -12,11 +12,11 @@
 
 Every assigned customer counts, including those who never ordered at night. Average order value can only be measured on people who ordered, so it isn’t a clean randomised comparison. Free delivery didn’t win new night customers. The same people ordered a little more often, and each of their orders gave up ₹25.
 
-### The lift faded to nothing
+### The lift shrank by two thirds
 
 <!-- chart:fade -->
 
-The lift fell from 36.6% in the first week to 0.0% in the eighth. The control group stayed flat, so this is free delivery wearing off, not demand falling. Free delivery earns ₹37.26 an order before store cost against ₹61.99 with the fee, so it needs 66% more orders to break even. No week came close.
+One week alone is too noisy to judge, so read several together. The lift was 22.4% in weeks 1 to 4 (95% range 16.5 to 28.2) and 7.5% in weeks 5 to 8 (2.3 to 12.7). In weeks 7 and 8 it was 3.7% (−2.4 to 9.7), which can’t be told apart from zero. The control group stayed flat, so this is free delivery wearing off, not demand falling. Free delivery earns ₹37.26 an order before store cost against ₹61.99 with the fee, so it needs 66% more orders to break even. No week came close.
 
 ### Were the groups alike?
 

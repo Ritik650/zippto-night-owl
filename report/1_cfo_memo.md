@@ -14,8 +14,8 @@
 ### Why
 
 1. **Most stores aren’t busy enough.** A night order earns ₹48.71 before store cost. A store costs ₹2,300 a night, so it needs 47 orders and gets 33. If everyone paid the fee it would need 37. Only Bengaluru clears that.
-2. **Free delivery doesn’t pay for itself.** It lifted night orders 14.9% and needed 66%. It brought in no measurable new night customers, and the lift was gone by week 8.
-3. **Growth is half right.** About a third of launch-week night customers order at night again in each later week, and their day orders haven’t fallen. That is why the busy cities are worth keeping. But nights don’t lift day orders.
+2. **Free delivery doesn’t pay for itself.** It lifted night orders 14.9% and needed 66%. It brought in no measurable new night customers, and the lift shrank from 22.4% in the first four weeks to 7.5% in the last four.
+3. **Growth is half right.** About a third of launch-week night customers order at night again in each later week, and their day orders haven’t fallen. That is why the busy cities are worth keeping. But random ordering would give almost the same, so it isn’t proof of a habit, and nights don’t lift day orders.
 
 ### Risks
 
