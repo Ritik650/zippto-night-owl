@@ -29,7 +29,8 @@ Run everything from the repo root.
 | `tests/` | `check.py`, `locked.json`, and the chat's scoring script |
 | `data/`, `outputs/` | The dataset and the tables the dashboard reads; generated results |
 | `report/` | The report, one numbered file per section, and `make_pdf.py` |
-| `docs/` | The AI log, the README images and `make_images.py` |
+| `docs/` | The AI log, the README images, `make_images.py`, and `awake.py`, which opens the live dashboard and fails if it doesn't load |
+| `.github/` | Two GitHub jobs: the checks on every push, and a visit every 4 hours that keeps the dashboard awake |
 | `static/` | Fonts and logo the dashboard serves |
 
 ## Definitions from the brief (never change these)

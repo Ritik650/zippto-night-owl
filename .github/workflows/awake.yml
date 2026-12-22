@@ -1,0 +1,16 @@
+name: keep the dashboard awake
+on:
+  # Every 4 hours, because Streamlit's free apps sleep after 12 without a visitor
+  schedule: [{cron: '17 */4 * * *'}]
+  workflow_dispatch:
+jobs:
+  visit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: '3.13'}
+      - run: pip install "$(grep playwright requirements-dev.txt)" && playwright install --with-deps chromium
+      - run: python docs/awake.py
+        env: {DASHBOARD_URL: 'https://zippto-night-owl-ritik650.streamlit.app'}
