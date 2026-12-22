@@ -1,0 +1,171 @@
+[
+ {
+  "q": "Q1",
+  "title": "Delivered orders after cleaning (16 weeks)",
+  "rows": [
+   {
+    "orders": 316981
+   }
+  ],
+  "sql": "select count(*) orders from orders;"
+ },
+ {
+  "q": "Q2",
+  "title": "Net GMV by city since launch, ranked",
+  "rows": [
+   {
+    "city": "Bengaluru",
+    "net_gmv": 32123772.0
+   },
+   {
+    "city": "Mumbai",
+    "net_gmv": 29164027.0
+   },
+   {
+    "city": "Gurugram",
+    "net_gmv": 17017373.0
+   },
+   {
+    "city": "Hyderabad",
+    "net_gmv": 16815853.0
+   }
+  ],
+  "sql": "select city, round(sum(gmv)-sum(refund)) net_gmv from orders where post group by 1 order by 2 desc;"
+ },
+ {
+  "q": "Q3",
+  "title": "Night share of orders since launch (%)",
+  "rows": [
+   {
+    "night_share_pct": 16.89
+   }
+  ],
+  "sql": "select round(100*avg(is_night::int),2) night_share_pct from orders where post;"
+ },
+ {
+  "q": "Q4",
+  "title": "AOV (GMV), night and day",
+  "rows": [
+   {
+    "period": "night",
+    "aov": 475.08
+   },
+   {
+    "period": "day",
+    "aov": 575.3
+   }
+  ],
+  "sql": "select if(is_night,'night','day') period, round(avg(gmv),2) aov from orders where post group by 1 order by 1 desc;"
+ },
+ {
+  "q": "Q5",
+  "title": "On-time %, night and day",
+  "rows": [
+   {
+    "period": "night",
+    "on_time_pct": 80.31
+   },
+   {
+    "period": "day",
+    "on_time_pct": 66.58
+   }
+  ],
+  "sql": "select if(is_night,'night','day') period, round(100*avg((delivered<=promised)::int),2) on_time_pct from orders where post group by 1 order by 1 desc;"
+ },
+ {
+  "q": "Q6",
+  "title": "Contribution margin per order, night and day",
+  "rows": [
+   {
+    "period": "night",
+    "cm_per_order": -21.52
+   },
+   {
+    "period": "day",
+    "cm_per_order": 97.17
+   }
+  ],
+  "sql": "select if(is_night,'night','day') period, round((sum(cm_var) - if(is_night,(select sum(store_cost) from store_nights),0))/count(*),2) cm_per_order from orders where post group by is_night order by 1 desc;"
+ },
+ {
+  "q": "Q7",
+  "title": "City with the most negative margin per night order",
+  "rows": [
+   {
+    "city": "Hyderabad",
+    "cm_per_order": -52.14
+   },
+   {
+    "city": "Gurugram",
+    "cm_per_order": -50.65
+   },
+   {
+    "city": "Mumbai",
+    "cm_per_order": -9.41
+   },
+   {
+    "city": "Bengaluru",
+    "cm_per_order": -1.77
+   }
+  ],
+  "sql": "select city, round((sum(cm_var) - (select sum(store_cost) from store_nights s where s.city=o.city))/count(*),2) cm_per_order from orders o where post and is_night group by 1 order by 2;"
+ },
+ {
+  "q": "Q8",
+  "title": "Night repeat rate (%)",
+  "rows": [
+   {
+    "repeat_pct": 85.72,
+    "night_customers": 8968
+   }
+  ],
+  "sql": "select round(100*avg((n>=2)::int),2) repeat_pct, count(*) night_customers from (select customer_id, count(*) n from orders where post and is_night group by 1);"
+ },
+ {
+  "q": "Q9",
+  "title": "Refund rate (% of GMV), night and day",
+  "rows": [
+   {
+    "period": "night",
+    "refund_pct": 2.72
+   },
+   {
+    "period": "day",
+    "refund_pct": 1.81
+   }
+  ],
+  "sql": "select if(is_night,'night','day') period, round(100*sum(refund)/sum(gmv),2) refund_pct from orders where post group by 1 order by 1 desc;"
+ },
+ {
+  "q": "Q10",
+  "title": "Duplicate order rows removed",
+  "rows": [
+   {
+    "duplicate_rows": 3702
+   }
+  ],
+  "sql": "select count(*) - count(distinct order_id) duplicate_rows from raw;"
+ },
+ {
+  "q": "Q11",
+  "title": "Raw rows stamped in UTC",
+  "rows": [
+   {
+    "utc_rows": 102224
+   }
+  ],
+  "sql": "select count(*) utc_rows from raw where created_at like '%Z';"
+ },
+ {
+  "q": "Q12",
+  "title": "Night orders per assigned user and lift",
+  "rows": [
+   {
+    "free_delivery": 0.7467,
+    "control": 0.6501,
+    "lift_pct": 14.85
+   }
+  ],
+  "sql": "with g as (select grp, count(*) users, (select count(*) from orders o where o.is_night and o.post and o.grp=a.grp) n from assignment a group by 1)\nselect round(max(n/users) filter (where grp='free_delivery'),4) free_delivery, round(max(n/users) filter (where grp='control'),4) control,\n  round(100*(max(n/users) filter (where grp='free_delivery')/max(n/users) filter (where grp='control')-1),2) lift_pct from g;"
+ }
+]

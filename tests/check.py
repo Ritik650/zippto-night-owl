@@ -22,6 +22,12 @@ for v in L['views']:
     k = m.kpis(db, **{a: tuple(b) if a == 'weeks' else b for a, b in v['filters'].items()})
     for a, b in v['expect'].items(): same(f"dashboard {v['filters']}", a, round(float(k[a]), 2), b)
 for name, want in L['plans'].items(): same('plan', name, round(sum(x['pnl'] for x in m.simulate(arms, **m.PLANS[name]))), want)
+for i, x in enumerate(m.gain(arms)): same('plan', f'gain {i}', round(x), L['gain'][i])
+for name, k in m.STRESS.items():
+    for i, x in enumerate(m.stress(db, arms, **k)): same('stress test', f'{name} {i}', round(x), L['stress'][name][i])
+if Path('core/ask.py').exists():
+    from core import ask; saved = json.load(open('outputs/answers.json', encoding='utf8'))
+    for q, label, text in L['ask']: r = ask.answer(q, db, saved); same('chat', q, 'right' if r['label'].startswith(label) and text in r['text']+json.dumps(r['rows']) else f"{r['label']}: {r['text'][:80]}", 'right')
 # 4. things that must hold for margins to add up
 same('integrity', 'store cost spread over orders', round(db.execute('select sum(store_alloc) from orders').fetchone()[0]), 2060800); same('integrity', 'store-nights with no orders', db.execute('select count(*) from store_nights where n=0').fetchone()[0], 0)
 # 5. what the page really shows
@@ -30,15 +36,15 @@ from streamlit.testing.v1 import AppTest
 for p in sorted(Path('dashboard/pages').glob('*.py')):          # every page must open without an error. Full path: AppTest reads relative paths from this file's folder
     t = AppTest.from_file(str(p.resolve()), default_timeout=90).run(); same('screen', f'errors on {p.name}: {[e.value for e in t.exception]}', len(t.exception), 0)
     for i, want in enumerate(L['screen'].get(p.stem, [])): same('screen', f'{p.stem} card {i+1}', t.metric[i].value if i < len(t.metric) else 'missing', want)
-# 6. experiment readout, once pipeline/analysis.py writes it (Day 3)
+# 6. experiment readout, written by pipeline/analysis.py
 def flat(x, k=''): return [(k, x)] if not isinstance(x, (dict, list)) else [y for i, v in (x.items() if isinstance(x, dict) else enumerate(x)) for y in flat(v, f'{k}.{i}'.strip('.'))]
 if Path('outputs/experiment.json').exists():
     X = dict(flat(json.load(open('outputs/experiment.json', encoding='utf8'))))
     for k, v in flat(L['experiment']): same('experiment', k, X.get(k), v)
 # 7. report and git
 if '--final' in sys.argv:
-    s = Path('report/report.md').read_text(encoding='utf8')
+    s = '\n'.join(x.read_text(encoding='utf8') for x in sorted(Path('report').glob('[1-9]_*.md')))
     for x in L['report']: same('report', x, 'present' if x in s else 'missing', 'present')
-    same('report', 'placeholders left', len(re.findall(r'TODO|TBD|XX', s)), 0)
+    same('report', 'placeholders left', len(re.findall(r'TODO|TBD|XX', s)), 0); same('README', 'dashboard link still missing', Path('README.md').read_text(encoding='utf8').count('DASHBOARD_URL'), 0)
 if Path('.git').exists(): same('git', 'commits with a co-author or session line', len(re.findall(r'(?im)^(co-authored-by|claude-session):', subprocess.run(['git', 'log', '--format=%B'], capture_output=True, text=True, encoding='utf8').stdout)), 0)
 print('\n'.join(bad)); print(f'{"FAIL" if bad else "PASS"}: {n-len(bad)} of {n} checks'); sys.exit(bool(bad))

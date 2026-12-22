@@ -214,6 +214,12 @@
    "+₹0.69 lakh",
    "+₹7.01 lakh",
    "17,773"
+  ],
+  "experiment": [
+   "+14.9%",
+   "+0.35 points",
+   "+₹0.99",
+   "−₹12.48"
   ]
  },
  "report": [
@@ -350,5 +356,126 @@
   "forecast_total": 13817,
   "forecast_total_fee_for_all": 13653,
   "backtest_error_pct": 2.0
- }
+ },
+ "gain": [
+  700858,
+  665375,
+  736340
+ ],
+ "stress": {
+  "As the brief costs it": [
+   -631513,
+   69344
+  ],
+  "Riders cost ₹5 more": [
+   -778228,
+   -19520
+  ],
+  "Stores cost 10% more": [
+   -837593,
+   -33696
+  ],
+  "10% fewer night orders": [
+   -774442,
+   -40630
+  ],
+  "Zippto pays all discounts": [
+   -879615,
+   -80931
+  ],
+  "Refunds written off in full": [
+   -1010512,
+   -172630
+  ],
+  "Fee puts off 20% more orders": [
+   -631513,
+   -150604
+  ],
+  "Refunds, discounts, stores": [
+   -1464693,
+   -425945
+  ]
+ },
+ "ask": [
+  [
+   "How many duplicates were removed?",
+   "Checked answer",
+   "3702"
+  ],
+  [
+   "How many rows were in UTC?",
+   "Checked answer",
+   "102224"
+  ],
+  [
+   "Did free delivery work?",
+   "Checked answer",
+   "14.85"
+  ],
+  [
+   "What share of orders are at night?",
+   "Checked answer",
+   "16.89"
+  ],
+  [
+   "What is the night repeat rate?",
+   "Checked answer",
+   "85.72"
+  ],
+  [
+   "Which city loses the most per night order?",
+   "Built",
+   "**Hyderabad** (−₹52.14)"
+  ],
+  [
+   "Which store loses the most per night order?",
+   "Built",
+   "**SHYD02** (−₹54.05)"
+  ],
+  [
+   "What is the AOV at night in Mumbai?",
+   "Built",
+   "₹472.94"
+  ],
+  [
+   "repeat rate at night in Hyderabad",
+   "Built",
+   "84.7%"
+  ],
+  [
+   "night margin for the control group by city",
+   "Built",
+   "**Hyderabad** (−₹38.24)"
+  ],
+  [
+   "Refund rate, day vs night",
+   "Built",
+   "**Night** (2.72%)"
+  ],
+  [
+   "orders at night in week 9",
+   "Built",
+   "3,946"
+  ],
+  [
+   "margin at night before launch",
+   "No data",
+   ""
+  ],
+  [
+   "Is it raining in Pune?",
+   "Not answered",
+   ""
+  ],
+  [
+   "drop table orders",
+   "Not answered",
+   "only read"
+  ],
+  [
+   "Did night orders drop by week?",
+   "Built",
+   "**Week 16** (3,538)"
+  ]
+ ]
 }

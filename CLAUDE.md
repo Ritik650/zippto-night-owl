@@ -13,9 +13,10 @@ Run everything from the repo root.
 | `python -m pipeline.analysis` | Writes `outputs/answer_table.md`; prints the experiment, break-even and forecast |
 | `python -m pipeline.verify` | Rebuilds the answers in pandas; saves what changes if a cleaning step is skipped |
 | `python -m tests.check` | Compares SQL, pandas, metrics and every dashboard page with `tests/locked.json` |
-| `python -m tests.check --final` | Also checks that the report contains the right numbers |
+| `python -m tests.check --final` | Also checks the report's numbers, leftover TODOs and the dashboard link |
 | `streamlit run app.py` | Runs the dashboard |
-| `python report/make_pdf.py` | Builds `report/report.pdf` from `report/report.md` |
+| `python report/make_pdf.py` | Builds `report/report.pdf` from the numbered section files in `report/` |
+| `python docs/make_images.py` | Retakes the README banner and screenshots. Run it after any visual change |
 
 ## Where things go
 
@@ -26,7 +27,10 @@ Run everything from the repo root.
 | `core/` | Code shared by the dashboard, report and chat: `metrics.py`, `figures.py`, and the chat's `ask.py` |
 | `dashboard/` | `ui.py`, plus one file per page in `dashboard/pages/`, registered in `app.py` |
 | `tests/` | `check.py`, `locked.json`, and the chat's scoring script |
-| `data/`, `outputs/`, `report/`, `docs/` | Dataset and dashboard tables; generated results; the report; the AI log |
+| `data/`, `outputs/` | The dataset and the tables the dashboard reads; generated results |
+| `report/` | The report, one numbered file per section, and `make_pdf.py` |
+| `docs/` | The AI log, the README images and `make_images.py` |
+| `static/` | Fonts and logo the dashboard serves |
 
 ## Definitions from the brief (never change these)
 
@@ -48,18 +52,20 @@ Run everything from the repo root.
 
 ## Rules
 
-1. `python -m tests.check` must print PASS before every commit. Never edit `tests/locked.json` to make it pass. Only add to it.
+1. `python -m tests.check` must print PASS before every commit. Never edit `tests/locked.json` to make it pass. Only add to it. A PASS with fewer checks than last time means something got switched off.
 2. Every KPI comes from `core/metrics.py`, every chart from `core/figures.py`. Pages and the report don't calculate their own.
 3. The experiment is read per assigned customer, including customers who never ordered at night. Always show the 95% range.
-4. Colours: night blue, day grey, free delivery violet, control grey, gain green, loss red. No chart has two y-axes.
+4. Look: Anek Latin for text and IBM Plex Mono only on receipts, both from `static/`. Night indigo, day amber, free delivery magenta, control grey, gain green, loss red. The receipt is the one decorative idea, so keep everything around it plain. No chart has two y-axes. Take a screenshot after any visual change and look at it.
 5. Write for a CFO: short sentences, ₹ and lakh, no jargon without an explanation.
-6. Use the shortest code that stays readable. Ask before adding a dependency.
+6. Use the shortest code that stays readable. New comments go on their own line, never at the end of an existing one. Ask before adding a dependency.
 7. When a check fails or something you said turns out wrong, add a row to `docs/AI_LOG.md`.
 8. Commits are small, made on the day of the work, with Ritik650 as the only author. No co-author or session lines. Never change commit dates.
 
 ## Claims we don't make
 
-- "Nights are profitable." The plan is close to break-even: +₹0.69 lakh, or −₹1.73 lakh if refunds are written off in full.
+- "Nights are profitable." The plan is close to break-even: +₹0.69 lakh, or −₹1.73 lakh if refunds are written off in full. What holds up is the improvement: ₹7.01 lakh (95% range 6.65 to 7.36), and at least ₹4.8 lakh in all eight costings.
+- "Mumbai works." It is too close to call, so the decision is keep Bengaluru, prove Mumbai in 4 weeks, stop Gurugram and Hyderabad.
+- "The control group shows what each city would earn." Its orders share store cost with free-delivery orders. Use `simulate()` instead.
 - "Night orders are proven to be extra." No group went without nights, so this rests on before-and-after data.
 - "Free delivery builds a habit." It brought in no measurable new night customers, and its effect was gone by week 8.
 - "The forecast is accurate." It was tested on two weeks.

@@ -1,11 +1,52 @@
-[theme]
-base = "light"
-primaryColor = "#257de0"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f5f7fa"
-textColor = "#191919"
-borderColor = "#e3e7ed"
-baseRadius = "0.6rem"
-font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
+[server]
+enableStaticServing = true          # fonts are served from static/, so the app needs no outside font service
+
 [client]
 toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#3D37C9"
+backgroundColor = "#EEEFF5"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#23233A"
+borderColor = "#D3D5E2"
+baseRadius = "0.2rem"
+font = "Anek Latin, sans-serif"
+codeFont = "IBM Plex Mono, monospace"
+
+[[theme.fontFaces]]
+family = "Anek Latin"
+url = "app/static/anek-latin.woff2"
+weight = "100 800"
+unicodeRange = "U+0000-00FF, U+2000-206F, U+2190-2193, U+2212"
+
+[[theme.fontFaces]]
+family = "Anek Latin"
+url = "app/static/anek-latin-ext.woff2"
+weight = "100 800"
+unicodeRange = "U+0100-02AF, U+20A0-20CF"
+
+[[theme.fontFaces]]
+family = "IBM Plex Mono"
+url = "app/static/plex-mono-400.woff2"
+weight = "400"
+unicodeRange = "U+0000-00FF, U+2000-206F, U+2212"
+
+[[theme.fontFaces]]
+family = "IBM Plex Mono"
+url = "app/static/plex-mono-ext-400.woff2"
+weight = "400"
+unicodeRange = "U+0100-02AF, U+20A0-20CF"
+
+[[theme.fontFaces]]
+family = "IBM Plex Mono"
+url = "app/static/plex-mono-600.woff2"
+weight = "600"
+unicodeRange = "U+0000-00FF, U+2000-206F, U+2212"
+
+[[theme.fontFaces]]
+family = "IBM Plex Mono"
+url = "app/static/plex-mono-ext-600.woff2"
+weight = "600"
+unicodeRange = "U+0100-02AF, U+20A0-20CF"

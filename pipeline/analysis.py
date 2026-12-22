@@ -1,6 +1,6 @@
 """python -m pipeline.analysis  (run pipeline.build first)  -> writes outputs/answer_table.md, prints DQ log, experiment readout, policy P&L, forecast.
 Needs: pip install duckdb pandas scipy statsmodels"""
-import re, sys, math, duckdb, numpy as np, pandas as pd, statsmodels.formula.api as smf
+import json, re, sys, math, duckdb, numpy as np, pandas as pd, statsmodels.formula.api as smf
 from scipy.optimize import curve_fit
 sys.stdout.reconfigure(encoding='utf-8'); con = duckdb.connect(); sql = open('sql/night_owl.sql', encoding='utf8').read().replace('${DATA}', 'data/raw')
 clean, qs = sql.split('-- ========== THE 12 QUESTIONS ==========')
@@ -9,10 +9,10 @@ con.execute(clean); df = lambda s: con.execute(s).df()
 # ---- M3 answer table, generated from the SQL so numbers and queries always match
 fmt = lambda v: f'{int(v):,}' if isinstance(v,float) and v==int(v) and abs(v)>999 else f'{v:,}' if isinstance(v,(int,float)) else str(v)
 tbl = lambda r: f"|{'|'.join(r.columns)}|\n|{'---|'*len(r.columns)}\n" + '\n'.join('|'+'|'.join(map(fmt,x))+'|' for x in r.values.tolist())
-out = ['# Answer table\n']
+out = ['# Answer table\n']; saved = []
 for q, title, body in re.findall(r'-- (Q\d+): (.*)\n([\s\S]*?;)', qs):
     r = df(body); print(f'\n{q} {title}\n{r.to_string(index=False)}')
-    out.append(f"## {q}. {title}\n\n{tbl(r)}\n\n```sql\n{body}\n```\n")
+    saved.append(dict(q=q, title=title, rows=json.loads(r.to_json(orient='records')), sql=body)); out.append(f"## {q}. {title}\n\n{tbl(r)}\n\n```sql\n{body}\n```\n")
 m2 = df('select * from unit_econ'); print('\nM2 margin per order\n', m2.to_string(index=False)); out.append('## M2. Margin build-up per order, by hour band and city (view `unit_econ`)\n\n'+tbl(m2)+'\n')
 open('outputs/answer_table.md', 'w', encoding='utf8').write('\n'.join(out))
 
@@ -70,3 +70,28 @@ def fc(n, h):   # fit on the first n weeks, forecast the next h
     return base*(len(K)+len(T)*r(np.arange(n,n+h), *p)), base
 bt, _ = fc(6, 2); act = (w[0]+w[1]).iloc[6:]; print('\nbacktest on last 2 weeks: forecast', bt.round().tolist(), 'actual', act.tolist(), f'MAPE {100*np.mean(abs(bt-act)/act):.1f}%')
 f, base = fc(8, 4); print('forecast wk 17-20', f.round().tolist(), 'total', round(f.sum()), '| fee for all', round(4*base*len(u)))
+
+# ---- Saved for the dashboard and the report. tests/check.py compares experiment.json with tests/locked.json
+save = lambda n, x: json.dump(json.loads(json.dumps(x, default=float)), open(f'outputs/{n}.json', 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+R = lambda xs, d: [round(float(x), d) for x in xs]; E = {'users_free': len(T), 'users_control': len(K)}
+def pair(c, d=4, k=1): a, b = T[c]*k, K[c]*k; s = (a.var()/len(a)+b.var()/len(b))**.5; x = a.mean()-b.mean(); return R((a.mean(), b.mean(), x, x-1.96*s, x+1.96*s), d)
+def pct(c): a, b = T[c], K[c]; x = a.mean()/b.mean(); s = (a.var()/len(a)/b.mean()**2+a.mean()**2*b.var()/len(b)/b.mean()**4)**.5; return R((100*(x-1), 100*(x-1-1.96*s), 100*(x-1+1.96*s)), 1)
+u['converted'] = u.converted*1.; T, K = u[u.t==1], u[u.t==0]
+E |= dict(conversion_pct=pair('converted', 2, 100), night_orders_per_user=pair('night_orders'), night_orders_lift_pct=pct('night_orders'), night_margin_per_user=pair('night_cm', 2), night_margin_change_pct=pct('night_cm'), day_orders_per_user=pair('day_orders'), day_orders_change_pct=pct('day_orders'), conversion_change_pct=pct('converted'))
+aov = [(x := d.night_gmv.sum()/d.night_orders.sum(), ((d.night_gmv-x*d.night_orders)**2).sum()/d.night_orders.sum()**2) for d in (T, K)]; s = (aov[0][1]+aov[1][1])**.5; x = aov[0][0]-aov[1][0]; E['night_aov'] = R((aov[0][0], aov[1][0], x, x-1.96*s, x+1.96*s), 2)
+E['balance_smd'] = {c: round((T[c].mean()-K[c].mean())/((T[c].var()+K[c].var())/2)**.5, 3) for c in ('pre', 'tenure', 'no_pre')}
+m1 = smf.ols('night_orders ~ t + pre + no_pre + tenure + C(city)', u).fit(cov_type='HC1'); E['adjusted_night_orders_effect'] = R((m1.params['t'], *m1.conf_int().loc['t']), 4)
+E |= dict(weekly_lift_pct=[x+0. for x in R(w.lift_pct, 1)], weekly_lift_lo=R(w.lo, 1), weekly_lift_hi=R(w.hi, 1), breakeven_lift_pct=round(100*(cmo(K)/cmo(T)-1), 1))
+E['weekly_retention_pct'] = df("with f as (select customer_id from orders where is_night and wk=9 group by 1) select wk, round(100.0*count(distinct customer_id)/(select count(*) from f),1) pct from orders join f using(customer_id) where is_night and wk>9 group by 1 order by 1").pct.tolist()
+E['day_order_change_night_vs_others'] = R((m.params['converted'], *m.conf_int().loc['converted'], m.pvalues['converted']), 3); E['day_orders_before_after'] = {n: R(d[['pre', 'day_orders']].mean(), 2) for n, d in (('night customers', u[u.converted == 1]), ('everyone else', u[u.converted == 0]))}
+E |= dict(forecast_weeks_17_20=[round(x) for x in f], forecast_total=round(f.sum()), forecast_total_fee_for_all=round(4*base*len(u)), backtest_error_pct=round(100*float(np.mean(abs(bt-act)/act)), 1))
+
+# 80% forecast ranges: redraw the fitted fade and the control average, then add order-to-order noise
+tot = (w[0]+w[1]).astype(float); rng = np.random.default_rng(5); n8 = np.arange(8); fade = lambda k, a, b: 1+a*np.exp(-b*k); c8 = w[0].mean()
+p, cov = curve_fit(fade, n8, w[1]/len(T)/(c8/len(K)), p0=[.35, .2], sigma=np.sqrt(w[1])/len(T)/(c8/len(K)), absolute_sigma=True); cs = rng.normal(c8, (c8/8)**.5, 20000)[:, None]; ps = np.clip(rng.multivariate_normal(p, cov, 20000), 0, None)
+sim = rng.poisson(cs+cs/len(K)*len(T)*(1+ps[:, [0]]*np.exp(-ps[:, [1]]*np.arange(8, 12)))); pay = rng.poisson(cs*len(u)/len(K)*np.ones((1, 4)))
+two = u.city.isin(['Bengaluru', 'Mumbai']); per = u[two & (u.t==0)].night_orders; mean2 = per.mean()*two.sum()/8; plan = rng.poisson(rng.normal(mean2, per.std()/len(per)**.5*two.sum()/8, 20000)[:, None]*np.ones((1, 4))); q80 = lambda s: R(np.percentile(s, 10, axis=0), 0)+R(np.percentile(s, 90, axis=0), 0)
+line = lambda v, s: dict(weeks=R(v, 0), low=q80(s)[:4], high=q80(s)[4:], total=round(sum(v)), total_low=round(np.percentile(s.sum(1), 10)), total_high=round(np.percentile(s.sum(1), 90)))
+last, trend = np.repeat(tot.iloc[5], 2), np.polyval(np.polyfit(n8[:6], tot.iloc[:6], 1), [6, 7]); err = lambda x: round(100*float(np.mean(abs(x-act)/act)), 1)
+save('forecast', dict(actual=tot.tolist(), lines={'If nothing changes': line(f, sim), 'Everyone pays ₹25': line([base*len(u)]*4, pay), 'The plan': line([mean2]*4, plan)}, backtest_error_pct={'This model': err(bt), 'Same as last week': err(last), 'Straight line': err(trend)}))
+save('experiment', E); save('answers', saved); print('saved outputs/answers.json, experiment.json and forecast.json')

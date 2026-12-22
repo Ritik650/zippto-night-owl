@@ -1,9 +1,3 @@
-# Zippto Night Owl: should we keep midnight to 4 AM delivery?
-
-## CFO memo
-
-## Answers to the 12 questions
-
 ## Data quality
 
 **340,249 raw rows became 316,981 delivered orders.** Six problems were fixed, and the data itself proves each fix. Every count below comes from `pipeline/dq.py` (saved in `outputs/dq.json`) and the comparison from `pipeline/verify.py` (saved in `outputs/skip_fix.json`).
@@ -65,11 +59,3 @@ The 9 spellings were Bombay and mumbai (Mumbai), "bengaluru " with a trailing sp
 | Cancelled orders left out | Night on-time (Q5) | 80.31% | 77.02% |
 
 The UTC fix matters most. About 30% of rows came from the old system. Without the fix, a 1 AM order from that system looks like a 7:30 PM order the evening before. Night orders seem fewer, so repeat customers look like one-time customers and each night order seems to carry more store cost.
-
-## Unit economics
-
-## Experiment
-
-## Bonus analysis
-
-## AI judgment

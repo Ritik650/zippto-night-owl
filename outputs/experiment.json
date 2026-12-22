@@ -1,0 +1,134 @@
+{
+ "users_free": 21098,
+ "users_control": 20902,
+ "conversion_pct": [
+  21.53,
+  21.18,
+  0.35,
+  -0.43,
+  1.14
+ ],
+ "night_orders_per_user": [
+  0.7467,
+  0.6501,
+  0.0966,
+  0.067,
+  0.1262
+ ],
+ "night_orders_lift_pct": [
+  14.9,
+  10.0,
+  19.7
+ ],
+ "night_margin_per_user": [
+  27.82,
+  40.3,
+  -12.48,
+  -14.16,
+  -10.8
+ ],
+ "night_margin_change_pct": [
+  -31.0,
+  -34.4,
+  -27.6
+ ],
+ "day_orders_per_user": [
+  3.4539,
+  3.4213,
+  0.0326,
+  -0.026,
+  0.0912
+ ],
+ "day_orders_change_pct": [
+  1.0,
+  -0.8,
+  2.7
+ ],
+ "conversion_change_pct": [
+  1.7,
+  -2.1,
+  5.4
+ ],
+ "night_aov": [
+  475.54,
+  474.54,
+  0.99,
+  -4.21,
+  6.19
+ ],
+ "balance_smd": {
+  "pre": -0.002,
+  "tenure": -0.026,
+  "no_pre": -0.031
+ },
+ "adjusted_night_orders_effect": [
+  0.0969,
+  0.0673,
+  0.1266
+ ],
+ "weekly_lift_pct": [
+  36.6,
+  27.2,
+  12.0,
+  14.4,
+  10.2,
+  12.5,
+  7.5,
+  0.0
+ ],
+ "weekly_lift_lo": [
+  26.6,
+  17.9,
+  3.8,
+  5.9,
+  1.9,
+  4.2,
+  -0.7,
+  -7.5
+ ],
+ "weekly_lift_hi": [
+  46.5,
+  36.5,
+  20.2,
+  22.9,
+  18.5,
+  20.8,
+  15.6,
+  7.4
+ ],
+ "breakeven_lift_pct": 66.4,
+ "weekly_retention_pct": [
+  34.0,
+  33.2,
+  31.8,
+  31.6,
+  32.3,
+  31.5,
+  31.8
+ ],
+ "day_order_change_night_vs_others": [
+  -0.053,
+  -0.114,
+  0.008,
+  0.089
+ ],
+ "day_orders_before_after": {
+  "night customers": [
+   3.45,
+   3.44
+  ],
+  "everyone else": [
+   3.4,
+   3.44
+  ]
+ },
+ "forecast_weeks_17_20": [
+  3473,
+  3458,
+  3447,
+  3439
+ ],
+ "forecast_total": 13817,
+ "forecast_total_fee_for_all": 13653,
+ "backtest_error_pct": 2.0
+}
