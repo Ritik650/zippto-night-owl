@@ -13,7 +13,7 @@ Run everything from the repo root.
 | `python -m pipeline.analysis` | Writes `outputs/answer_table.md`; prints the experiment, break-even and forecast |
 | `python -m pipeline.verify` | Rebuilds the answers in pandas; saves what changes if a cleaning step is skipped |
 | `python -m tests.check` | Compares SQL, pandas, metrics and every dashboard page with `tests/locked.json` |
-| `python -m tests.check --final` | Also checks the report's numbers, leftover TODOs and the dashboard link |
+| `python -m tests.check --final` | Also checks the report's numbers, leftover TODOs and the README's links |
 | `streamlit run app.py` | Runs the dashboard |
 | `python report/make_pdf.py` | Builds `report/report.pdf` from the numbered section files in `report/` |
 | `python docs/make_images.py` | Retakes the README banner and screenshots. Run it after any visual change |

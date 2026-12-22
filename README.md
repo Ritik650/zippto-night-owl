@@ -6,7 +6,7 @@
 
 Zippto, a 10-minute grocery app, launched midnight to 4 AM delivery in four cities and gave a random half of its customers free night delivery. The CFO says nights burn cash. Growth says they build a habit. This project settles it with 16 weeks of orders.
 
-**[Open the dashboard](DASHBOARD_URL)** or **[read the report](report/report.pdf)**. The CFO memo is page 1.
+**[Open the dashboard](https://zippto-night-owl-ritik650.streamlit.app)**. The report's sections are in [`report/`](report), starting with the [CFO memo](report/1_cfo_memo.md).
 
 ## The decision
 

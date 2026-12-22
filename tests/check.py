@@ -45,6 +45,8 @@ if Path('outputs/experiment.json').exists():
 if '--final' in sys.argv:
     s = '\n'.join(x.read_text(encoding='utf8') for x in sorted(Path('report').glob('[1-9]_*.md')))
     for x in L['report']: same('report', x, 'present' if x in s else 'missing', 'present')
-    same('report', 'placeholders left', len(re.findall(r'TODO|TBD|XX', s)), 0); same('README', 'dashboard link still missing', Path('README.md').read_text(encoding='utf8').count('DASHBOARD_URL'), 0)
+    same('report', 'placeholders left', len(re.findall(r'TODO|TBD|XX', s)), 0); readme = Path('README.md').read_text(encoding='utf8'); same('README', 'dashboard link still missing', readme.count('DASHBOARD_URL'), 0)
+    # The README's PDF link was taken out until the PDF exists. This makes sure both arrive
+    same('README', 'the report PDF and a link to it', 'there' if Path('report/report.pdf').exists() and '(report/report.pdf)' in readme else 'missing', 'there')
 if Path('.git').exists(): same('git', 'commits with a co-author or session line', len(re.findall(r'(?im)^(co-authored-by|claude-session):', subprocess.run(['git', 'log', '--format=%B'], capture_output=True, text=True, encoding='utf8').stdout)), 0)
 print('\n'.join(bad)); print(f'{"FAIL" if bad else "PASS"}: {n-len(bad)} of {n} checks'); sys.exit(bool(bad))
