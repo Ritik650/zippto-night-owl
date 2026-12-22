@@ -11,6 +11,7 @@ Run everything from the repo root.
 | `python -m pipeline.build` | Unpacks the dataset zip in `data/` and writes the files the dashboard reads |
 | `python -m pipeline.dq` | Writes the data-quality log, `outputs/dq.json` |
 | `python -m pipeline.analysis` | Writes `outputs/answer_table.md`; prints the experiment, break-even and forecast |
+| `python -m pipeline.store_tests` | Writes `outputs/store_tests.json`: whether customers belong to a store, whether fewer stores could carry the orders, and the pooled lift. Run it after `pipeline.analysis` |
 | `python -m pipeline.verify` | Rebuilds the answers in pandas; saves what changes if a cleaning step is skipped |
 | `python -m tests.check` | Compares SQL, pandas, metrics and every dashboard page with `tests/locked.json` |
 | `python -m tests.check --final` | Also checks the report's numbers, leftover TODOs and the README's links |

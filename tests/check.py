@@ -36,11 +36,11 @@ from streamlit.testing.v1 import AppTest
 for p in sorted(Path('dashboard/pages').glob('*.py')):          # every page must open without an error. Full path: AppTest reads relative paths from this file's folder
     t = AppTest.from_file(str(p.resolve()), default_timeout=90).run(); same('screen', f'errors on {p.name}: {[e.value for e in t.exception]}', len(t.exception), 0)
     for i, want in enumerate(L['screen'].get(p.stem, [])): same('screen', f'{p.stem} card {i+1}', t.metric[i].value if i < len(t.metric) else 'missing', want)
-# 6. experiment readout, written by pipeline/analysis.py
+# 6. experiment readout and store tests, written by pipeline/analysis.py and pipeline/store_tests.py
 def flat(x, k=''): return [(k, x)] if not isinstance(x, (dict, list)) else [y for i, v in (x.items() if isinstance(x, dict) else enumerate(x)) for y in flat(v, f'{k}.{i}'.strip('.'))]
-if Path('outputs/experiment.json').exists():
-    X = dict(flat(json.load(open('outputs/experiment.json', encoding='utf8'))))
-    for k, v in flat(L['experiment']): same('experiment', k, X.get(k), v)
+for part in ('experiment', 'store_tests'):
+    X = dict(flat(json.load(open(f'outputs/{part}.json', encoding='utf8'))))
+    for k, v in flat(L[part]): same(part, k, X.get(k), v)
 # 7. report and git
 if '--final' in sys.argv:
     s = '\n'.join(x.read_text(encoding='utf8') for x in sorted(Path('report').glob('[1-9]_*.md')))

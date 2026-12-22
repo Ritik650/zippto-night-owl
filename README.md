@@ -57,11 +57,12 @@ Python 3.13, from this folder. The dataset is in `data/`.
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pipeline.build      # unpack and clean the data
-python -m pipeline.dq         # data-quality log
-python -m pipeline.analysis   # answers, experiment, forecast
-python -m pipeline.verify     # the same answers in pandas, skipping one fix at a time
-python -m tests.check         # everything must agree
+python -m pipeline.build        # unpack and clean the data
+python -m pipeline.dq           # data-quality log
+python -m pipeline.analysis     # answers, experiment, forecast
+python -m pipeline.store_tests  # could fewer stores carry the orders?
+python -m pipeline.verify       # the same answers in pandas, skipping one fix at a time
+python -m tests.check           # everything must agree
 streamlit run app.py
 ```
 
@@ -73,7 +74,7 @@ To build the report PDF, run `python -m playwright install chromium` once, then 
 |---|---|
 | [`sql/night_owl.sql`](sql/night_owl.sql) | Cleaning, the margin table and the 12 queries |
 | [`outputs/answer_table.md`](outputs/answer_table.md) | Each answer next to the query that produced it |
-| [`pipeline/`](pipeline) | `build.py` makes the tables, `dq.py` the data-quality log, `analysis.py` the experiment and forecast, `verify.py` the pandas rebuild |
+| [`pipeline/`](pipeline) | `build.py` makes the tables, `dq.py` the data-quality log, `analysis.py` the experiment and forecast, `store_tests.py` tests whether fewer stores could carry the orders, `verify.py` the pandas rebuild |
 | [`core/`](core) | `metrics.py` and `figures.py`: every KPI and every chart, shared by the dashboard and the report. `ask.py` answers the chat |
 | [`dashboard/pages/`](dashboard/pages) | The five dashboard pages. [`app.py`](app.py) starts them |
 | [`tests/`](tests) | `check.py` and the locked numbers it compares against |

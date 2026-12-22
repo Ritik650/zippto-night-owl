@@ -8,4 +8,4 @@ jobs:
       - uses: actions/setup-python@v7
         with: {python-version: '3.13', cache: pip, cache-dependency-path: 'requirements*.txt'}
       - run: pip install -r requirements-dev.txt
-      - run: python -m pipeline.build && python -m pipeline.analysis && python -m tests.check
+      - run: python -m pipeline.build && python -m pipeline.analysis && python -m pipeline.store_tests && python -m tests.check

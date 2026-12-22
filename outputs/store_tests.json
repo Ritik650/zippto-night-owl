@@ -1,0 +1,206 @@
+{
+ "loyalty_night": {
+  "next_order_same_store_pct": 25.0748,
+  "by_chance_pct": 25.0094,
+  "margin_of_error": 0.5947,
+  "used_2plus_stores_pct": 91.1539,
+  "used_2plus_by_chance_pct": 91.2469
+ },
+ "loyalty_day_before_launch": {
+  "next_order_same_store_pct": 14.3621,
+  "by_chance_pct": 14.2875,
+  "margin_of_error": 0.2097,
+  "used_2plus_stores_pct": 96.1309,
+  "used_2plus_by_chance_pct": 96.1558
+ },
+ "distance_day": {
+  "same_store": {
+   "pairs": 35534.0,
+   "correlation": -0.0018,
+   "margin_of_error": 0.0104
+  },
+  "different_store": {
+   "pairs": 212255.0,
+   "correlation": 0.0035,
+   "margin_of_error": 0.0043
+  },
+  "smallest_gap_it_would_catch_seconds": 24.0071
+ },
+ "distance_night": {
+  "same_store": {
+   "pairs": 5109.0,
+   "correlation": -0.014,
+   "margin_of_error": 0.0274
+  },
+  "different_store": {
+   "pairs": 15266.0,
+   "correlation": -0.0159,
+   "margin_of_error": 0.0159
+  },
+  "smallest_gap_it_would_catch_seconds": 41.4606
+ },
+ "planted_difference": {
+  "15 seconds": "caught 0 times in 20",
+  "20 seconds": "caught 0 times in 20",
+  "30 seconds": "caught 20 times in 20"
+ },
+ "stores_that_close": {
+  "customers": 36244.0,
+  "night_orders_vs_rest_pct": 105.5627,
+  "low": 98.3998,
+  "high": 112.7257
+ },
+ "load": [
+  {
+   "orders": "10 to 21",
+   "on_time_pct": 80.7074
+  },
+  {
+   "orders": "22 to 26",
+   "on_time_pct": 79.186
+  },
+  {
+   "orders": "27 to 36",
+   "on_time_pct": 80.8599
+  },
+  {
+   "orders": "37 to 44",
+   "on_time_pct": 80.4321
+  },
+  {
+   "orders": "45 to 66",
+   "on_time_pct": 80.2486
+  }
+ ],
+ "load_by_hour": [
+  {
+   "orders": "1 to 3",
+   "on_time_pct": 79.6547
+  },
+  {
+   "orders": "4 to 5",
+   "on_time_pct": 79.6547
+  },
+  {
+   "orders": "6 to 8",
+   "on_time_pct": 79.2995
+  },
+  {
+   "orders": "9 to 12",
+   "on_time_pct": 80.1389
+  },
+  {
+   "orders": "13 to 36",
+   "on_time_pct": 81.077
+  }
+ ],
+ "busiest_night": 66.0,
+ "store_nights_paid_off_pct": 15.7366,
+ "pace_rule_2am": {
+  "right_pct": 92.9688,
+  "on_pace_and_made_it_pct": 90.2941,
+  "behind_and_missed_pct": 94.6043,
+  "always_guessing_the_usual_pct": 62.3884
+ },
+ "pace_rule_2am_big_cities": {
+  "right_pct": 86.8304,
+  "on_pace_and_made_it_pct": 91.369,
+  "behind_and_missed_pct": 73.2143,
+  "always_guessing_the_usual_pct": 75.2232
+ },
+ "fewer_stores": {
+  "Bengaluru": {
+   "stores": 3.0,
+   "orders_a_night": 54.0129,
+   "nights_a_store_passes_the_record": 8.92,
+   "store_hours_past_the_record": 0.965,
+   "store_hours": 672.0,
+   "spread_today": 7.4303,
+   "spread_if_split_at_random": 7.1198
+  },
+  "Mumbai": {
+   "stores": 3.0,
+   "orders_a_night": 46.4807,
+   "nights_a_store_passes_the_record": 0.665,
+   "store_hours_past_the_record": 0.1225,
+   "store_hours": 672.0,
+   "spread_today": 6.5421,
+   "spread_if_split_at_random": 6.5898
+  },
+  "Gurugram": {
+   "stores": 2.0,
+   "orders_a_night": 37.9763,
+   "nights_a_store_passes_the_record": 0.0,
+   "store_hours_past_the_record": 0.0,
+   "store_hours": 448.0,
+   "spread_today": 4.4547,
+   "spread_if_split_at_random": 4.5633
+  },
+  "Hyderabad": {
+   "stores": 2.0,
+   "orders_a_night": 38.6429,
+   "nights_a_store_passes_the_record": 0.005,
+   "store_hours_past_the_record": 0.0,
+   "store_hours": 448.0,
+   "spread_today": 4.7841,
+   "spread_if_split_at_random": 4.9952
+  }
+ },
+ "lift": {
+  "all 8 weeks": {
+   "lift_pct": 14.855,
+   "low": 9.9865,
+   "high": 19.7235
+  },
+  "weeks 1-4": {
+   "lift_pct": 22.3723,
+   "low": 16.4955,
+   "high": 28.2492
+  },
+  "weeks 5-8": {
+   "lift_pct": 7.4595,
+   "low": 2.2606,
+   "high": 12.6583
+  },
+  "weeks 7-8": {
+   "lift_pct": 3.665,
+   "low": -2.4102,
+   "high": 9.7403
+  },
+  "week 8 alone": {
+   "lift_pct": -0.0289,
+   "low": -7.4965,
+   "high": 7.4387
+  }
+ },
+ "repeat": {
+  "control": {
+   "actual_pct": 83.258,
+   "by_chance_pct": 83.1334
+  },
+  "free_delivery": {
+   "actual_pct": 88.111,
+   "by_chance_pct": 87.7869
+  }
+ },
+ "weekly_return": {
+  "actual_pct": [
+   34.0332,
+   33.1871,
+   31.8395,
+   31.5575,
+   32.2783,
+   31.5262,
+   31.8082
+  ],
+  "by_chance_pct": [
+   33.0816,
+   33.3467,
+   31.6741,
+   31.578,
+   32.2225,
+   31.7296,
+   31.4045
+  ]
+ }
+}

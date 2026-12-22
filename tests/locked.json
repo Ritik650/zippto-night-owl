@@ -477,5 +477,142 @@
    "Built",
    "**Week 16** (3,538)"
   ]
- ]
+ ],
+ "store_tests": {
+  "loyalty_night": {
+   "next_order_same_store_pct": 25.07,
+   "by_chance_pct": 25.01,
+   "margin_of_error": 0.5947
+  },
+  "loyalty_day_before_launch": {
+   "next_order_same_store_pct": 14.36,
+   "by_chance_pct": 14.29,
+   "margin_of_error": 0.2097
+  },
+  "distance_day": {
+   "same_store": {
+    "correlation": -0.0018,
+    "margin_of_error": 0.0104
+   },
+   "different_store": {
+    "correlation": 0.0035,
+    "margin_of_error": 0.0043
+   }
+  },
+  "planted_difference": {
+   "15 seconds": "caught 0 times in 20",
+   "20 seconds": "caught 0 times in 20",
+   "30 seconds": "caught 20 times in 20"
+  },
+  "stores_that_close": {
+   "night_orders_vs_rest_pct": 105.56,
+   "low": 98.4,
+   "high": 112.73
+  },
+  "load": [
+   {
+    "on_time_pct": 80.71
+   },
+   {
+    "on_time_pct": 79.19
+   },
+   {
+    "on_time_pct": 80.86
+   },
+   {
+    "on_time_pct": 80.43
+   },
+   {
+    "on_time_pct": 80.25
+   }
+  ],
+  "load_by_hour": [
+   {
+    "on_time_pct": 79.65
+   },
+   {
+    "on_time_pct": 79.65
+   },
+   {
+    "on_time_pct": 79.3
+   },
+   {
+    "on_time_pct": 80.14
+   },
+   {
+    "on_time_pct": 81.08
+   }
+  ],
+  "busiest_night": 66.0,
+  "store_nights_paid_off_pct": 15.74,
+  "pace_rule_2am": {
+   "right_pct": 92.97,
+   "always_guessing_the_usual_pct": 62.39
+  },
+  "pace_rule_2am_big_cities": {
+   "right_pct": 86.83,
+   "always_guessing_the_usual_pct": 75.22
+  },
+  "fewer_stores": {
+   "Bengaluru": {
+    "nights_a_store_passes_the_record": 8.92,
+    "store_hours_past_the_record": 0.965
+   },
+   "Mumbai": {
+    "nights_a_store_passes_the_record": 0.665,
+    "store_hours_past_the_record": 0.1225
+   },
+   "Gurugram": {
+    "nights_a_store_passes_the_record": 0.0,
+    "store_hours_past_the_record": 0.0
+   },
+   "Hyderabad": {
+    "nights_a_store_passes_the_record": 0.005,
+    "store_hours_past_the_record": 0.0
+   }
+  },
+  "lift": {
+   "weeks 1-4": {
+    "lift_pct": 22.37,
+    "low": 16.5,
+    "high": 28.25
+   },
+   "weeks 5-8": {
+    "lift_pct": 7.46,
+    "low": 2.26,
+    "high": 12.66
+   },
+   "weeks 7-8": {
+    "lift_pct": 3.67,
+    "low": -2.41,
+    "high": 9.74
+   }
+  },
+  "repeat": {
+   "control": {
+    "actual_pct": 83.26,
+    "by_chance_pct": 83.13
+   }
+  },
+  "weekly_return": {
+   "actual_pct": [
+    34.03,
+    33.19,
+    31.84,
+    31.56,
+    32.28,
+    31.53,
+    31.81
+   ],
+   "by_chance_pct": [
+    33.08,
+    33.35,
+    31.67,
+    31.58,
+    32.22,
+    31.73,
+    31.4
+   ]
+  }
+ }
 }
