@@ -34,11 +34,11 @@ def weekly(d, col, fmt, prefix='', suffix=''):
 
 def bridge(now, fee, stop, plan):
     """From today's 8-week result to the plan's, in rupees."""
-    x = ['Today', '₹25 fee for<br>everyone', 'Stop two<br>cities', 'The plan']; v = [now, fee, stop, plan]; L = [i/1e5 for i in v]
+    x = ['Today', '₹25 fee for<br>everyone', 'Keep 6 of<br>16 stores', 'The plan']; v = [now, fee, stop, plan]; L = [i/1e5 for i in v]
     f = go.Figure(go.Bar(x=x, y=[L[0], L[1], L[2], L[3]], base=[0, L[0], L[0]+L[1], 0], marker_color=[BAD, NIGHT, NIGHT, GOOD if plan >= 0 else BAD], customdata=[lakh(i) for i in v], hovertemplate='%{customdata}<extra></extra>'))
     for i, (a, b) in enumerate(zip([L[0], L[0]+L[1], L[3], L[3]], v)): note(f, i, a, f'<b>{b/1e5:+.2f}</b>'.replace('-', '−'), yshift=-14 if i == 0 else 14, font=dict(color=INK, size=16))
     for i, y in ((0, L[0]), (1, L[0]+L[1]), (2, L[3])): f.add_shape(type='line', x0=i+.29, x1=i+.71, y0=y, y1=y, line=dict(color='#A9ACBF', width=1.2))
-    base(f, 330); f.update_yaxes(range=[-7.9, 2.2], title='₹ lakh, 8 weeks', zeroline=True); f.update_xaxes(tickfont=dict(color=INK, size=14), tickangle=0)
+    base(f, 330); f.update_yaxes(range=[-7.9, 3.9], title='₹ lakh, 8 weeks', zeroline=True); f.update_xaxes(tickfont=dict(color=INK, size=14), tickangle=0)
     return f
 
 def moves(lines, band, at, marks):

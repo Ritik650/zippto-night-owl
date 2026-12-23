@@ -27,7 +27,19 @@ A night order earns ₹48.71 before store cost. A store costs ₹2,300 a night h
 | Evening, 18 to 22 | 49,548 | ₹574.40 | ₹97.77 |
 | Late, 22 to 24 | 14,656 | ₹575.48 | ₹90.02 |
 
-City matters and the hour doesn’t. Riders cost ₹58 in every night hour, so margin before store cost stays between ₹48.20 and ₹49.24 from midnight to 4 AM. The full table by hour band and city is in `outputs/answer_table.md`.
+City matters and the hour doesn’t. Riders cost ₹58 in every night hour, so margin before store cost stays between ₹48.20 and ₹49.24 from midnight to 4 AM.
+
+**Margin per order since launch, by hour band and city**
+
+| Hour band | Bengaluru | Mumbai | Gurugram | Hyderabad |
+|---|---|---|---|---|
+| Night, 00 to 04 | −₹1.77 | −₹9.41 | −₹50.65 | −₹52.14 |
+| Morning, 06 to 12 | ₹97.70 | ₹97.62 | ₹98.12 | ₹96.94 |
+| Afternoon, 12 to 18 | ₹98.93 | ₹97.93 | ₹98.86 | ₹97.84 |
+| Evening, 18 to 22 | ₹97.02 | ₹98.07 | ₹98.25 | ₹98.24 |
+| Late, 22 to 24 | ₹88.85 | ₹90.41 | ₹90.26 | ₹91.37 |
+
+By day, the four cities are within about ₹3 of each other in every band. At night they spread by ₹50, and nearly all of that is store cost shared over too few orders.
 
 ### One order, worked by hand
 
@@ -39,12 +51,32 @@ Order `O0166081`, Hyderabad, 28 September. GMV ₹428.27, no discount, ₹25 fee
 
 The control group already pays ₹25 and was picked at random, so scaling it up shows what happens if everyone pays. There is a tempting shortcut that gives the wrong answer. Filter to the control group, and Mumbai shows +₹4.31 an order. Mumbai wouldn’t earn that. Those orders share each store’s ₹2,300 with free-delivery orders, and some of those orders disappear once everyone pays. Counted properly, Mumbai comes to −₹0.74 an order.
 
+### Six stores, and four on trial
+
 <!-- chart:bridge -->
 
-Charging everyone is worth ₹2.63 lakh every 8 weeks. Stopping two cities is worth ₹4.37 lakh. Together that is **₹7.01 lakh** (95% range 6.65 to 7.36).
+Charging everyone is worth ₹2.63 lakh every 8 weeks. Keeping 6 of the 16 stores is worth another ₹6.40 lakh, if 80% of a closed store’s orders move to the next one. Together that is **₹9.03 lakh** (95% range 8.69 to 9.38), from −₹6.32 lakh to +₹2.72 lakh.
+
+The 80% is an assumption, because no store has closed yet. This is the 8-week result in ₹ lakh for different shares:
+
+| Night stores, everyone paying ₹25 | None move | 50% move | 80% move | All move |
+|---|---|---|---|---|
+| **The 6 we keep** | +0.52 | +1.89 | **+2.72** | +3.27 |
+| All 8 in Bengaluru and Mumbai | +0.69 | +0.69 | +0.69 | +0.69 |
+| 10: the 6 plus the 4 on trial | −1.67 | +1.19 | +2.90 | +4.05 |
+
+Here is Bengaluru by hand. It keeps 3 of 4 stores and 80% of the closed one’s orders, which is (3 + 0.8) ÷ 4 = 95% of its orders. 42.64 orders × 4 stores × 56 nights × 95% × ₹61.83 a paid order, minus 3 stores × 56 nights × ₹2,300, is **+₹1.75 lakh**.
+
+Ten stores need 29% of orders to move to break even, and 74% to beat six. So the last four go on trial for four weeks. At worst that costs ₹1.09 lakh, and the first 8 weeks end at −₹0.57 lakh.
+
+### Why orders should move
+
+- **Customers don’t belong to a store.** Their next night order comes from the same one 25.1% of the time. With four stores, chance gives 25.0%.
+- **Distance leaves no trace.** If some stores were nearer to a customer, deliveries from the same store would take more similar times. They don’t. The test does notice a planted gap of half a minute.
+- **Busy stores aren’t slower.** 79.7% of orders arrived on time in the quietest fifth of store-hours, and 81.1% in the busiest.
 
 ### Does the answer survive harsher costing?
 
 <!-- chart:stress -->
 
-The plan itself lands close to zero, so harsher costing can push it below break-even. The improvement is much sturdier. Under eight costings, the plan stays between ₹4.8 lakh and ₹10.4 lakh ahead of today.
+At 80%, the 6 stores make money in seven of the eight costings. With refunds, all discounts and dearer stores together they lose ₹1.78 lakh. The improvement is sturdier: whatever share moves, they stay at least ₹5.1 lakh ahead of today in all eight.
