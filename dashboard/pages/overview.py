@@ -34,7 +34,7 @@ st.subheader('Explore the numbers'); f = ui.filters(); k = m.kpis(con, **f)
 if not k: st.info('No orders match these filters. Nights only exist from week 9.'); st.stop()
 night_only = f['bands'] == NIGHT; other = m.kpis(con, **{**f, 'bands': m.BANDS[1:] if night_only else NIGHT})
 for c, (name, key, show) in zip(st.columns(6), ui.CARDS): ui.metric(c, name, show(k[key]), f"{'Day' if night_only else 'Night'} {show(other[key])}" if other else None, help=ui.HELP.get(key))
-if f['group'] != 'All': st.caption('These orders share each store’s cost with the other group, so their margin looks better than it would alone. To see what happens if everyone pays the fee, use the What if page.')
+if f['group'] != 'All': st.caption('These orders share each store’s cost with the other group, so their margin looks better than it would alone. To see what happens if everyone pays the fee, use the Decision page.')
 l, r = st.columns([1.9, 1], gap='large')
 with l:
     st.subheader('Are stores busy enough at night?'); c = m.by(con, 'city', **{**f, 'bands': NIGHT}); nights = 7*(f['weeks'][1]-max(f['weeks'][0], 9)+1)

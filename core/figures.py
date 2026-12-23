@@ -41,6 +41,18 @@ def bridge(now, fee, stop, plan):
     base(f, 330); f.update_yaxes(range=[-7.9, 2.2], title='₹ lakh, 8 weeks', zeroline=True); f.update_xaxes(tickfont=dict(color=INK, size=14), tickangle=0)
     return f
 
+def moves(lines, band, at, marks):
+    """8-week result against the share of a closed store's orders that moves. lines: {label: (at 0%, at 100%)} in rupees, the kept stores first. band: their 95% range at each 10%. at: the slider. marks: (share, rupees, text)."""
+    f = go.Figure(); x = list(range(0, 101, 10)); lo, hi = ([v/1e5 for v in b] for b in band)
+    f.add_trace(go.Scatter(x=x+x[::-1], y=hi+lo[::-1], fill='toself', fillcolor='rgba(61,55,201,.13)', mode='lines', line=dict(width=0), hoverinfo='skip'))
+    for (n, (a, b)), (c, w, d) in zip(lines.items(), ((NIGHT, 4, 'solid'), (INK, 2, 'dash'), (CONTROL, 2, 'solid'))):
+        y = [(a+(b-a)*i/100)/1e5 for i in x]; f.add_trace(go.Scatter(x=x, y=y, mode='lines', line=dict(color=c, width=w, dash=d), customdata=[lakh(v*1e5) for v in y], hovertemplate=n+', %{x}% move: %{customdata}<extra></extra>')); note(f, 100, y[-1], f'<b>{n}</b>', xanchor='left', xshift=6, font=dict(color=c, size=14))
+        if n == list(lines)[0]: v = a+(b-a)*at/100; f.add_trace(go.Scatter(x=[at], y=[v/1e5], mode='markers', marker=dict(size=13, color=c, symbol='diamond', line=dict(color='white', width=2)), hoverinfo='skip'))
+    f.add_vline(x=at, line=dict(color=INK, width=1.2, dash='dot')); f.add_hline(y=0, line=dict(color='#A9ACBF', width=1.2))
+    for s, y, t in marks: f.add_trace(go.Scatter(x=[s], y=[y/1e5], mode='markers', marker=dict(size=9, color='white', line=dict(color=INK, width=2)), hoverinfo='skip')); note(f, s, y/1e5, t, showarrow=True, arrowhead=0, arrowwidth=1.2, arrowcolor=INK, standoff=6, ax=0, ay=-2 if s < 50 else -.9, ayref='y', xanchor='left' if s < 50 else 'right', align='left' if s < 50 else 'right')
+    base(f, 370, r=72); f.update_xaxes(title='Orders that move when a store closes', ticksuffix='%', range=[-1, 101], tickvals=[0, 20, 40, 60, 80, 100]); f.update_yaxes(title='8-week result, ₹ lakh', range=[-2.7, 4.6], zeroline=False)
+    return f
+
 def stress(rows):
     """rows: (name, today, plan) in rupees. The gap between the dots is what the plan is worth."""
     f = go.Figure()
@@ -48,7 +60,7 @@ def stress(rows):
         f.add_shape(type='line', x0=a/1e5, x1=b/1e5, y0=i, y1=i, line=dict(color='#B4B7C9', width=3)); note(f, 1.02, i, f'<b>₹{(b-a)/1e5:.1f} lakh</b>', xref='paper', xanchor='left', font=dict(color=INK, size=15))
     for j, (c, t) in enumerate(((BAD, 'Today'), (NIGHT, 'The plan'))): f.add_trace(go.Scatter(x=[r[1+j]/1e5 for r in rows], y=list(range(len(rows))), mode='markers', marker=dict(size=13, color=c, symbol=['circle', 'diamond'][j]), customdata=[lakh(r[1+j]) for r in rows], hovertemplate=t+': %{customdata}<extra></extra>'))
     note(f, 1.02, -.95, 'Better by', xref='paper', xanchor='left', font=dict(color=MUTED, size=14))
-    f.add_vline(x=0, line=dict(color='#A9ACBF', width=1.2)); base(f, 60+42*len(rows), r=92); f.update_yaxes(zeroline=False, tickvals=list(range(len(rows))), ticktext=[r[0] for r in rows], range=[len(rows)-.5, -1.4], showgrid=False, tickfont=dict(color=INK, size=14), automargin=True); f.update_xaxes(title='8-week night result, ₹ lakh', range=[-15.8, 2.2], tickvals=[-15, -10, -5, 0])
+    f.add_vline(x=0, line=dict(color='#A9ACBF', width=1.2)); base(f, 60+42*len(rows), r=92); f.update_yaxes(zeroline=False, tickvals=list(range(len(rows))), ticktext=[r[0] for r in rows], range=[len(rows)-.5, -1.4], showgrid=False, tickfont=dict(color=INK, size=14), automargin=True); f.update_xaxes(title='8-week night result, ₹ lakh', range=[-15.8, 3.6], tickvals=[-15, -10, -5, 0])
     return f
 
 def pnl(rows):
