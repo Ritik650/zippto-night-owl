@@ -60,7 +60,7 @@ def stress(rows):
         f.add_shape(type='line', x0=a/1e5, x1=b/1e5, y0=i, y1=i, line=dict(color='#B4B7C9', width=3)); note(f, 1.02, i, f'<b>₹{(b-a)/1e5:.1f} lakh</b>', xref='paper', xanchor='left', font=dict(color=INK, size=15))
     for j, (c, t) in enumerate(((BAD, 'Today'), (NIGHT, 'The plan'))): f.add_trace(go.Scatter(x=[r[1+j]/1e5 for r in rows], y=list(range(len(rows))), mode='markers', marker=dict(size=13, color=c, symbol=['circle', 'diamond'][j]), customdata=[lakh(r[1+j]) for r in rows], hovertemplate=t+': %{customdata}<extra></extra>'))
     note(f, 1.02, -.95, 'Better by', xref='paper', xanchor='left', font=dict(color=MUTED, size=14))
-    f.add_vline(x=0, line=dict(color='#A9ACBF', width=1.2)); base(f, 60+42*len(rows), r=92); f.update_yaxes(zeroline=False, tickvals=list(range(len(rows))), ticktext=[r[0] for r in rows], range=[len(rows)-.5, -1.4], showgrid=False, tickfont=dict(color=INK, size=14), automargin=True); f.update_xaxes(title='8-week night result, ₹ lakh', range=[-15.8, 3.6], tickvals=[-15, -10, -5, 0])
+    f.add_vline(x=0, line=dict(color='#A9ACBF', width=1.2)); base(f, 60+42*len(rows), r=92); f.update_yaxes(zeroline=False, tickvals=list(range(len(rows))), ticktext=[r[0] for r in rows], range=[len(rows)-.5, -1.4], showgrid=False, tickfont=dict(color=INK, size=14), automargin=True); f.update_xaxes(title='8-week night result, ₹ lakh', range=[-18, 6.5], tickvals=[-10, 0], tickangle=0)
     return f
 
 def pnl(rows):
