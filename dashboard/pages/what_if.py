@@ -40,8 +40,9 @@ ui.say([('What:', 'two stores in Gurugram and two in Hyderabad stay open at nigh
         ('Keep them if', f"they average about 37 paid orders per store a night: {need['Gurugram']:.1f} in Gurugram and {need['Hyderabad']:.1f} in Hyderabad. That needs about {beats:.0%} of orders to move. Four weeks shows the average to within about 1.6 orders."),
         ('Close them if', 'they fall short. If a city is too close to call, run four more weeks, once.'), ('Cost at worst:', f'₹{-worst/1e5:.2f} lakh, if no orders move.')])
 
-F = ui.load('forecast'); st.subheader('Night orders over the next 4 weeks'); W = F['lines']; st.plotly_chart(fig.forecast(F['actual'], {n: (x['weeks'], x['low'], x['high']) for n, x in W.items()}), config=ui.CFG, key='fc'); e = F['backtest_error_pct']
-st.markdown(' '.join(f"**{n}:** {x['total']:,} orders (80% range {x['total_low']:,} to {x['total_high']:,})." for n, x in W.items())+f" The small recent dip is the free-delivery effect wearing off, not demand falling: the paying group is flat. Tested on the last two weeks, this forecast was {e['This model']}% off, against {e['Same as last week']}% for “same as last week” and {e['Straight line']}% for a straight line. Two weeks is a short test.")
+F = ui.load('forecast'); st.subheader('The next 4 weeks'); W = F['lines']; e = F['backtest_error_pct']; st.plotly_chart(fig.forecast(F['actual'], {n: (x['weeks'], x['low'], x['high']) for n, x in W.items()}), config=ui.CFG, key='fc')
+st.dataframe(pd.DataFrame([{'If': n, '4-week result': fig.lakh(x['result_lakh']*1e5), '80% range (₹ lakh)': L(x['result_low']*1e5, x['result_high']*1e5), 'Night orders': f"{x['total']:,}", '80% range (orders)': f"{x['total_low']:,} to {x['total_high']:,}"} for n, x in W.items()]), hide_index=True)
+st.caption(f"The last 4 weeks made {fig.lakh(F['last_4_weeks_lakh']*1e5)}. The 6 stores assume 80% of orders move and leave the trial out. The ranges cover how many orders come in, not how many move. The recent dip is the free-delivery effect wearing off: the paying group is flat. Tested on the last two weeks, this forecast was {e['This model']}% off, against {e['Same as last week']}% for “same as last week” and {e['Straight line']}% for a straight line. Two weeks is a short test.")
 
 st.subheader('Build your own plan'); l, r = st.columns([1, 2.1], gap='large')
 with l:

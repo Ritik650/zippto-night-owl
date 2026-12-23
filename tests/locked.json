@@ -818,5 +818,22 @@
     -177960
    ]
   }
+ },
+ "forecast": {
+  "last_4_weeks_lakh": -3.26,
+  "lines": {
+   "Nothing changes": {
+    "total": 13817,
+    "result_lakh": -3.48
+   },
+   "₹25 for everyone": {
+    "total": 13653,
+    "result_lakh": -1.84
+   },
+   "The 6 stores": {
+    "total": 8442,
+    "result_lakh": 1.36
+   }
+  }
  }
 }

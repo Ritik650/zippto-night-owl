@@ -2,6 +2,7 @@
 Needs: pip install duckdb pandas scipy statsmodels"""
 import json, re, sys, math, duckdb, numpy as np, pandas as pd, statsmodels.formula.api as smf
 from scipy.optimize import curve_fit
+from core.metrics import CITIES, KEEP, MOVE, kept
 sys.stdout.reconfigure(encoding='utf-8'); con = duckdb.connect(); sql = open('sql/night_owl.sql', encoding='utf8').read().replace('${DATA}', 'data/raw')
 clean, qs = sql.split('-- ========== THE 12 QUESTIONS ==========')
 con.execute(clean); df = lambda s: con.execute(s).df()
@@ -90,8 +91,15 @@ E |= dict(forecast_weeks_17_20=[round(x) for x in f], forecast_total=round(f.sum
 tot = (w[0]+w[1]).astype(float); rng = np.random.default_rng(5); n8 = np.arange(8); fade = lambda k, a, b: 1+a*np.exp(-b*k); c8 = w[0].mean()
 p, cov = curve_fit(fade, n8, w[1]/len(T)/(c8/len(K)), p0=[.35, .2], sigma=np.sqrt(w[1])/len(T)/(c8/len(K)), absolute_sigma=True); cs = rng.normal(c8, (c8/8)**.5, 20000)[:, None]; ps = np.clip(rng.multivariate_normal(p, cov, 20000), 0, None)
 sim = rng.poisson(cs+cs/len(K)*len(T)*(1+ps[:, [0]]*np.exp(-ps[:, [1]]*np.arange(8, 12)))); pay = rng.poisson(cs*len(u)/len(K)*np.ones((1, 4)))
-two = u.city.isin(['Bengaluru', 'Mumbai']); per = u[two & (u.t==0)].night_orders; mean2 = per.mean()*two.sum()/8; plan = rng.poisson(rng.normal(mean2, per.std()/len(per)**.5*two.sum()/8, 20000)[:, None]*np.ones((1, 4))); q80 = lambda s: R(np.percentile(s, 10, axis=0), 0)+R(np.percentile(s, 90, axis=0), 0)
+# The 6 stores: each city's paying customers, scaled up to everyone, times the share of orders the stores left open would keep
+share = {c: kept(KEEP[c], MOVE) for c in CITIES}; six = [(share[c]*(u.city==c).sum(), u[(u.city==c) & (u.t==0)]) for c in CITIES if KEEP[c]]; mean2 = sum(n*d.night_orders.mean() for n, d in six)/8; cm6 = sum(n*d.night_cm.mean() for n, d in six)/8/mean2; se6 = sum(n*n*d.night_orders.var()/len(d) for n, d in six)**.5/8
+plan = rng.poisson(rng.normal(mean2, se6, 20000)[:, None]*np.ones((1, 4))); q80 = lambda s: R(np.percentile(s, 10, axis=0), 0)+R(np.percentile(s, 90, axis=0), 0)
 line = lambda v, s: dict(weeks=R(v, 0), low=q80(s)[:4], high=q80(s)[4:], total=round(sum(v)), total_low=round(np.percentile(s.sum(1), 10)), total_high=round(np.percentile(s.sum(1), 90)))
+# The same 4 weeks in rupees: orders times margin before store cost, minus ₹2,300 a store a night. The ranges cover order counts only
+rs = lambda x, stores: x-2300*28*stores; paid = 4*base*len(K); money = lambda v, s: dict(zip(('result_lakh', 'result_low', 'result_high'), R(np.array([v, np.percentile(s, 10), np.percentile(s, 90)])/1e5, 2)))
 last, trend = np.repeat(tot.iloc[5], 2), np.polyval(np.polyfit(n8[:6], tot.iloc[:6], 1), [6, 7]); err = lambda x: round(100*float(np.mean(abs(x-act)/act)), 1)
-save('forecast', dict(actual=tot.tolist(), lines={'If nothing changes': line(f, sim), 'Everyone pays ₹25': line([base*len(u)]*4, pay), 'The plan': line([mean2]*4, plan)}, backtest_error_pct={'This model': err(bt), 'Same as last week': err(last), 'Straight line': err(trend)}))
+save('forecast', dict(actual=tot.tolist(), last_4_weeks_lakh=round(rs(one("select sum(cm_var) from orders where is_night and wk>12")[0], 16)/1e5, 2), lines={
+    'Nothing changes': line(f, sim) | money(rs(paid*cmo(K)+(sum(f)-paid)*cmo(T), 16), rs(4*cs[:, 0]*cmo(K)+(sim.sum(1)-4*cs[:, 0])*cmo(T), 16)),
+    '₹25 for everyone': line([base*len(u)]*4, pay) | money(rs(4*base*len(u)*cmo(K), 16), rs(pay.sum(1)*cmo(K), 16)),
+    'The 6 stores': line([mean2]*4, plan) | money(rs(4*mean2*cm6, 6), rs(plan.sum(1)*cm6, 6))}, backtest_error_pct={'This model': err(bt), 'Same as last week': err(last), 'Straight line': err(trend)}))
 save('experiment', E); save('answers', saved); print('saved outputs/answers.json, experiment.json and forecast.json')

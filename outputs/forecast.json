@@ -9,8 +9,9 @@
   3567.0,
   3538.0
  ],
+ "last_4_weeks_lakh": -3.26,
  "lines": {
-  "If nothing changes": {
+  "Nothing changes": {
    "weeks": [
     3473.0,
     3458.0,
@@ -31,9 +32,12 @@
    ],
    "total": 13817,
    "total_low": 13606,
-   "total_high": 14048
+   "total_high": 14048,
+   "result_lakh": -3.48,
+   "result_low": -3.57,
+   "result_high": -3.38
   },
-  "Everyone pays ₹25": {
+  "₹25 for everyone": {
    "weeks": [
     3413.0,
     3413.0,
@@ -54,30 +58,36 @@
    ],
    "total": 13653,
    "total_low": 13444,
-   "total_high": 13866
+   "total_high": 13866,
+   "result_lakh": -1.84,
+   "result_low": -1.97,
+   "result_high": -1.71
   },
-  "The plan": {
+  "The 6 stores": {
    "weeks": [
-    2222.0,
-    2222.0,
-    2222.0,
-    2222.0
+    2111.0,
+    2111.0,
+    2111.0,
+    2111.0
    ],
    "low": [
-    2139.0,
-    2141.0,
-    2141.0,
-    2140.0
+    2033.0,
+    2032.0,
+    2031.0,
+    2032.0
    ],
    "high": [
-    2303.0,
-    2303.0,
-    2304.0,
-    2304.0
+    2188.0,
+    2190.0,
+    2190.0,
+    2190.0
    ],
-   "total": 8886,
-   "total_low": 8637,
-   "total_high": 9138
+   "total": 8442,
+   "total_low": 8202,
+   "total_high": 8683,
+   "result_lakh": 1.36,
+   "result_low": 1.21,
+   "result_high": 1.51
   }
  },
  "backtest_error_pct": {

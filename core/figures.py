@@ -93,7 +93,7 @@ def forecast(actual, lines):
     for (n, (v, lo, hi)), c in zip(lines.items(), (NIGHT, CONTROL, GOOD)):
         f.add_trace(go.Scatter(x=wk+wk[::-1], y=hi+lo[::-1], fill='toself', fillcolor=c, opacity=.14, mode='lines', line=dict(width=0), hoverinfo='skip')); f.add_trace(go.Scatter(x=wk, y=v, mode='lines', line=dict(color=c, width=2.5, dash='dot'), hovertemplate=n+', week %{x}: %{y:,.0f}<extra></extra>'))
     a, b, c = list(lines); note(f, 20, lines[a][0][-1], a, xanchor='left', xshift=8, yshift=9); note(f, 20, lines[b][0][-1], b, xanchor='left', xshift=8, yshift=-9); note(f, 20, lines[c][0][-1], c, xanchor='left', xshift=8)
-    base(f, 300, r=150); f.update_xaxes(title='Week', dtick=1, range=[8.6, 20.3]); f.update_yaxes(title='Night orders a week', rangemode='tozero', tickformat=',')
+    base(f, 300, r=132); f.update_xaxes(title='Week', tickvals=[9, 12, 16, 20], range=[8.6, 20.3]); f.update_yaxes(title='Night orders a week', rangemode='tozero', tickformat=',')
     return f
 
 def funnel(steps):
