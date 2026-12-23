@@ -1,7 +1,7 @@
 name: keep the dashboard awake
 on:
-  # Every 4 hours, because Streamlit's free apps sleep after 12 without a visitor
-  schedule: [{cron: '17 */4 * * *'}]
+  # Every hour, because GitHub skips many scheduled runs (it ran 2 of 6 when this was every 4 hours) and Streamlit's free apps sleep after 12 hours without a visitor
+  schedule: [{cron: '17 * * * *'}]
   workflow_dispatch:
 jobs:
   visit:
