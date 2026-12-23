@@ -1,4 +1,4 @@
-![Should Zippto keep delivering from midnight to 4 AM? Only where stores are busy, and never for free.](docs/banner.png)
+![Should Zippto keep delivering from midnight to 4 AM? Yes, from fewer stores and never for free.](docs/banner.png)
 
 # Zippto Night Owl
 
@@ -10,31 +10,32 @@ Zippto, a 10-minute grocery app, launched midnight to 4 AM delivery in four citi
 
 ## The decision
 
-Charge everyone the ₹25 night fee, and run nights only where stores are busy enough. That is worth **₹7.01 lakh every 8 weeks** (95% range 6.65 to 7.36) and takes nights from −₹6.32 lakh to about break-even.
+Charge everyone the ₹25 night fee, keep 6 of the 16 night stores, and try 4 more for four weeks. Nights lost ₹6.32 lakh in 8 weeks. The 6 stores would make **+₹2.72 lakh** (95% range 2.29 to 3.15) if 80% of a closed store's orders move to the next one, and +₹0.52 lakh (0.18 to 0.86) if none do.
 
-| City | Decision | Orders per store each night, with the fee | Needed to break even |
+| City | Night stores | Orders per store each night, if 80% move | Needed to break even |
 |---|---|---:|---:|
-| Bengaluru | **Keep** | 43 | 37 |
-| Mumbai | **Prove it in 4 weeks** | 37 | 37 |
-| Gurugram | **Stop** | 21 | 38 |
-| Hyderabad | **Stop** | 21 | 36 |
+| Bengaluru | **Keep 3 of 4** | 54.0 | 37.2 |
+| Mumbai | **Keep 3 of 4** | 46.5 | 37.1 |
+| Gurugram | **Try 2 of 4** | 38.0 | 37.7 |
+| Hyderabad | **Try 2 of 4** | 38.6 | 36.3 |
 
 - **The CFO is right that nights lose money:** ₹21.52 an order.
 - **Growth is right that customers come back:** about a third of launch-week night customers order at night again in each later week. But random ordering would give almost the same, so it isn't proof of a habit, and nights don't lift day orders.
 - **Free delivery is the wrong tool:** it lifted night orders 14.9% and needed 66% to pay for itself. The lift also shrank, from 22.4% in the first four weeks to 7.5% in the last four.
 
-![The What if page: where the improvement comes from, and the plan tested under eight costings](docs/what-if.png)
+![The Decision page: a slider for the share of orders that moves, and what 6, 8 and 10 stores make at each share](docs/what-if.png)
 
 ## Why you can trust the numbers
 
 - Every answer is calculated twice, in SQL and in pandas, and the two must match.
-- `tests/check.py` runs over 200 checks across the SQL, pandas, the metrics, every dashboard page and the chat. It runs on every push.
+- `tests/check.py` runs over 400 checks across the SQL, pandas, the metrics, every dashboard page and the chat. It runs on every push.
 - On the Data quality page you can skip any cleaning step and see which answers go wrong.
-- The plan is tested under eight costings. It stays at least ₹4.8 lakh ahead of today in all of them.
+- The plan is tested under eight costings. The 6 stores stay at least ₹5.1 lakh ahead of today in all of them, however many orders move.
 
 ## What it can't tell you
 
-- **Nights reach break-even, not profit.** A ₹5 rise in rider cost puts the plan slightly below zero.
+- **How many orders will move.** No store has closed yet, so 80% is an assumption. If none move, the trial costs ₹1.09 lakh and the first 8 weeks end at −₹0.57 lakh.
+- **The plan can still lose money.** With refunds, all discounts and dearer stores together, the 6 stores make −₹1.78 lakh.
 - **Night orders may not all be extra.** Every city launched on the same day, so there is no group without nights to compare with.
 - **The forecast is lightly tested.** It was 2% off over two weeks.
 

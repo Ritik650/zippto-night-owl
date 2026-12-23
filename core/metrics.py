@@ -8,9 +8,6 @@ NIGHTS, STORES = 56, 4
 KEEP, TRY = dict(zip(CITIES, (3, 3, 0, 0))), dict(zip(CITIES, (0, 0, 2, 2)))
 TEN, EIGHT = dict(zip(CITIES, (3, 3, 2, 2))), dict(zip(CITIES, (4, 4, 0, 0)))
 MOVE = .8
-PLANS = {'Today: half the users get free delivery': dict(fee='test'), 'Free delivery for everyone': dict(fee='none'), '₹25 fee for everyone, all 16 stores': dict(fee='all'),
-         'Version 2: ₹25 fee, only Bengaluru and Mumbai': dict(fee='all', stores=EIGHT),
-         'The plan: ₹25 fee, 6 stores, 80% of orders move': dict(fee='all', stores=KEEP, move=MOVE), '₹25 fee, 10 stores, 80% of orders move': dict(fee='all', stores=TEN, move=MOVE)}
 SQL = {'orders': 'count(*)', 'gmv': 'sum(gmv)', 'net_gmv': 'sum(gmv-refund)', 'aov': 'avg(gmv)', 'cm_before_store': 'avg(cm_var)', 'cm': 'avg(cm_var-store_alloc)',
        'on_time': '100*avg((delivered<=promised)::int)', 'refund_rate': '100*sum(refund)/sum(gmv)'}
 

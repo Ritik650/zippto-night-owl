@@ -21,7 +21,8 @@ db = m.connect(); arms = json.load(open('outputs/arm_city.json'))
 for v in L['views']:
     k = m.kpis(db, **{a: tuple(b) if a == 'weeks' else b for a, b in v['filters'].items()})
     for a, b in v['expect'].items(): same(f"dashboard {v['filters']}", a, round(float(k[a]), 2), b)
-OLD = m.PLANS | {'Pilot: ₹25 fee, Gurugram and Hyderabad on 2 stores each, 85% of orders kept': dict(fee='all', stores={'Gurugram': 2, 'Hyderabad': 2}, move=.7)}
+OLD = {'Today: half the users get free delivery': dict(fee='test'), 'Free delivery for everyone': dict(fee='none'), '₹25 fee for everyone, all 16 stores': dict(fee='all'), 'Version 2: ₹25 fee, only Bengaluru and Mumbai': dict(fee='all', stores=m.EIGHT),
+       'Pilot: ₹25 fee, Gurugram and Hyderabad on 2 stores each, 85% of orders kept': dict(fee='all', stores={'Gurugram': 2, 'Hyderabad': 2}, move=.7)}
 for name, want in L['plans'].items(): same('plan', name, round(sum(x['pnl'] for x in m.simulate(arms, **OLD[name]))), want)
 for i, x in enumerate(m.gain(arms, m.EIGHT, 1)): same('version 2', f'gain {i}', round(x), L['gain'][i])
 for name, k in m.STRESS.items():

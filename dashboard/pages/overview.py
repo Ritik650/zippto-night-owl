@@ -22,12 +22,11 @@ def drill(f):
     if e.selection.rows: st.session_state.path = path+[d.k.iloc[e.selection.rows[0]]]; st.rerun()
 
 # verdict: fixed, always for the 8 weeks since launch
-n = m.kpis(con, bands=NIGHT); ctl = m.kpis(con, bands=NIGHT, group='Control'); fee = {r['city']: r for r in m.simulate(ui.arms(), 'all')}; plans = list(m.PLANS.values()); today = m.total(m.simulate(ui.arms(), **plans[0]))[0]; v, lo, hi = m.total(m.simulate(ui.arms(), **plans[3])); g = m.gain(ui.arms(), m.EIGHT, 1)
-call = {'Bengaluru': ('Keep', fig.GOOD), 'Mumbai': ('Prove it in 4 weeks', '#8A5A00'), 'Gurugram': ('Stop', fig.BAD), 'Hyderabad': ('Stop', fig.BAD)}
-rows = ''.join(f"<tr><td><b>{c}</b></td><td style='color:{call[c][1]}'><b>{call[c][0]}</b></td><td class='n'>{fee[c]['per_store_night']:.0f}</td><td class='n'>{fee[c]['breakeven']:.0f}</td></tr>" for c in m.CITIES)
-st.title(f"Nights lose {fig.inr(-n['cm'], 2)} an order. Fixing that is worth ₹{g[0]/1e5:.0f} lakh every 8 weeks.")
-st.html(f"""<div class="hero"><div><p class="lead">Charge everyone the ₹25 fee and run nights only where stores are busy enough. That takes 8 weeks of nights from <span class="nw">{fig.lakh(today)}</span> to about break-even <span class="nw">({fig.lakh(v)}, 95% range {lo/1e5:.2f} to {hi/1e5:.2f}).</span></p>
-<table class="plan"><caption>Orders per store each night, if everyone pays the fee</caption><tr><th></th><th></th><th class="n">Gets</th><th class="n">Needs</th></tr>{rows}</table></div>
+n = m.kpis(con, bands=NIGHT); ctl = m.kpis(con, bands=NIGHT, group='Control'); fee = m.simulate(ui.arms(), 'all', m.TEN, m.MOVE); T = lambda *a: m.total(m.simulate(ui.arms(), *a)); today = T()[0]; v, lo, hi = T('all', m.KEEP, m.MOVE); none = T('all', m.KEEP, 0)[0]
+rows = ''.join(f"<tr><td><b>{x['city']}</b></td><td style='color:{fig.GOOD if m.KEEP[x['city']] else '#8A5A00'}'><b>{'Keep' if m.KEEP[x['city']] else 'Try'} {x['stores']} of 4</b></td><td class='n'>{x['per_store_night']:.1f}</td><td class='n'>{x['breakeven']:.1f}</td></tr>" for x in fee)
+st.title('Charge everyone ₹25, keep 6 night stores, and try 4 more for four weeks')
+st.html(f"""<div class="hero"><div><p class="lead">Nights lose {fig.inr(-n['cm'], 2)} an order. That was <span class="nw">₹{-today/1e5:.2f} lakh</span> in 8 weeks. The 6 stores would make <span class="nw">{fig.lakh(v)}</span> (95% range {lo/1e5:.2f} to {hi/1e5:.2f}) if 80% of a closed store’s orders move to the next one, and <span class="nw">{fig.lakh(none)}</span> if none do.</p>
+<table class="plan"><caption>Orders per store each night, if everyone pays and 80% move</caption><tr><th></th><th></th><th class="n">Gets</th><th class="n">Needs</th></tr>{rows}</table></div>
 <div class="bills">{ui.bill('A night order', m.bill(con, bands=NIGHT), fig.NIGHT)}{ui.bill('A day order', m.bill(con, bands=m.BANDS[1:]), '#8A5A00')}</div></div>""")
 
 st.subheader('Explore the numbers'); f = ui.filters(); k = m.kpis(con, **f)
