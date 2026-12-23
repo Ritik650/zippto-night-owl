@@ -15,6 +15,7 @@ Run everything from the repo root.
 | `python -m pipeline.verify` | Rebuilds the answers in pandas; saves what changes if a cleaning step is skipped |
 | `python -m tests.check` | Compares SQL, pandas, metrics and every dashboard page with `tests/locked.json` |
 | `python -m tests.check --final` | Also checks the report's numbers, leftover TODOs and the README's links |
+| `python -m tests.ai_benchmark 3 opus` | Scores fresh Claude sessions on the 12 questions, with no help. Uses your own Claude limit |
 | `streamlit run app.py` | Runs the dashboard |
 | `python report/make_pdf.py` | Builds `report/report.pdf` from the numbered section files in `report/` |
 | `python docs/make_images.py` | Retakes the README banner and screenshots. Run it after any visual change |
