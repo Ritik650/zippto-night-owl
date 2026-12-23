@@ -7,7 +7,7 @@ from core import metrics as m, figures as fig
 from dashboard import ui
 con = m.connect(); N = ['Night 00-04']; URL = 'http://localhost:8765/'
 BANNER = f"""{ui.CSS}<body style="margin:0;background:#EEEFF5"><div style="display:flex;gap:3.2rem;align-items:center;padding:3rem 3.6rem;font-family:'Anek Latin',sans-serif;color:#23233A"><div style="flex:1"><h1 style="font-size:3.1rem!important;margin:0 0 .8rem">Should Zippto keep delivering from midnight to 4 AM?</h1>
-<p style="font-size:1.42rem;margin:0;line-height:1.45">Only where stores are busy, and never for free. Fixing nights is worth ₹{m.gain(ui.arms())[0]/1e5:.0f} lakh every 8 weeks.</p></div><div class="bills" style="flex-wrap:nowrap">{ui.bill('A night order', m.bill(con, bands=N), fig.NIGHT)}{ui.bill('A day order', m.bill(con, bands=m.BANDS[1:]), '#8A5A00')}</div></div></body>"""
+<p style="font-size:1.42rem;margin:0;line-height:1.45">Only where stores are busy, and never for free. Fixing nights is worth ₹{m.gain(ui.arms(), m.EIGHT, 1)[0]/1e5:.0f} lakh every 8 weeks.</p></div><div class="bills" style="flex-wrap:nowrap">{ui.bill('A night order', m.bill(con, bands=N), fig.NIGHT)}{ui.bill('A day order', m.bill(con, bands=m.BANDS[1:]), '#8A5A00')}</div></div></body>"""
 app = subprocess.Popen([sys.executable, '-m', 'streamlit', 'run', 'app.py', '--server.headless', 'true', '--server.port', '8765', '--browser.gatherUsageStats', 'false'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try:
     time.sleep(7)

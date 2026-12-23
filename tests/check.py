@@ -16,15 +16,22 @@ for k, v in L['answers'].items(): same('SQL', k, A.get(k), v)
 # 2. the same answers rebuilt in pandas
 from pipeline import verify; P = verify.answers()
 for k, p in L['pandas'].items(): same('pandas', k, P[p] if isinstance(P[p], str) else round(float(P[p]), 4 if 'Q12' in k and 'lift' not in k else 2), L['answers'].get(k, 'hyderabad'))
-# 3. dashboard numbers under filters, and the five plans
+# 3. dashboard numbers under filters, the plan, and the plans it replaced
 db = m.connect(); arms = json.load(open('outputs/arm_city.json'))
 for v in L['views']:
     k = m.kpis(db, **{a: tuple(b) if a == 'weeks' else b for a, b in v['filters'].items()})
     for a, b in v['expect'].items(): same(f"dashboard {v['filters']}", a, round(float(k[a]), 2), b)
-for name, want in L['plans'].items(): same('plan', name, round(sum(x['pnl'] for x in m.simulate(arms, **m.PLANS[name]))), want)
-for i, x in enumerate(m.gain(arms)): same('plan', f'gain {i}', round(x), L['gain'][i])
+OLD = m.PLANS | {'Pilot: ₹25 fee, Gurugram and Hyderabad on 2 stores each, 85% of orders kept': dict(fee='all', stores={'Gurugram': 2, 'Hyderabad': 2}, move=.7)}
+for name, want in L['plans'].items(): same('plan', name, round(sum(x['pnl'] for x in m.simulate(arms, **OLD[name]))), want)
+for i, x in enumerate(m.gain(arms, m.EIGHT, 1)): same('version 2', f'gain {i}', round(x), L['gain'][i])
 for name, k in m.STRESS.items():
-    for i, x in enumerate(m.stress(db, arms, **k)): same('stress test', f'{name} {i}', round(x), L['stress'][name][i])
+    for i, x in enumerate(m.stress(db, arms, m.EIGHT, 1, **k)): same('version 2 stress test', f'{name} {i}', round(x), L['stress'][name][i])
+    for i, x in enumerate(m.stress(db, arms, **k)): same('stress test', f'{name} {i}', round(x), L['decision']['stress'][name][i])
+for d in L['decision']['totals']:
+    p = getattr(m, d['stores']), d['move']
+    for i, x in enumerate((*m.total(m.simulate(arms, 'all', *p)), *m.gain(arms, *p))): same('decision', f'{p} {i}', round(x), d['result_then_gain'][i])
+for x in m.simulate(arms, 'all', m.TEN, m.MOVE): same('decision', x['city'], round(x['pnl']), L['decision']['cities'][x['city']][0]); same('decision', f"{x['city']} orders per store", round(x['per_store_night'], 1), L['decision']['cities'][x['city']][1])
+for name, *p in (('ten break even', m.TEN), ('ten overtake six', m.TRY)): same('decision', name, round(100*m.move_needed(arms, *p), 2), L['decision']['share_needed_pct'][name])
 if Path('core/ask.py').exists():
     from core import ask; saved = json.load(open('outputs/answers.json', encoding='utf8'))
     for q, label, text in L['ask']: r = ask.answer(q, db, saved); same('chat', q, 'right' if r['label'].startswith(label) and text in r['text']+json.dumps(r['rows']) else f"{r['label']}: {r['text'][:80]}", 'right')

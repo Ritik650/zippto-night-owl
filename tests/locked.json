@@ -198,7 +198,7 @@
   "Today: half the users get free delivery": -631513,
   "Free delivery for everyone": -892395,
   "₹25 fee for everyone, all 16 stores": -368029,
-  "Recommended: ₹25 fee, only Bengaluru and Mumbai": 69344,
+  "Version 2: ₹25 fee, only Bengaluru and Mumbai": 69344,
   "Pilot: ₹25 fee, Gurugram and Hyderabad on 2 stores each, 85% of orders kept": 58217
  },
  "screen": {
@@ -241,7 +241,7 @@
   "0.6501",
   "14.85%",
   "6.32 lakh",
-  "0.69 lakh"
+  "2.72 lakh"
  ],
  "experiment": {
   "users_free": 21098,
@@ -612,6 +612,210 @@
     32.22,
     31.73,
     31.4
+   ]
+  }
+ },
+ "decision": {
+  "totals": [
+   {
+    "stores": "KEEP",
+    "move": 0,
+    "result_then_gain": [
+     52008,
+     18148,
+     85869,
+     683522,
+     653996,
+     713047
+    ]
+   },
+   {
+    "stores": "KEEP",
+    "move": 0.5,
+    "result_then_gain": [
+     189476,
+     149972,
+     228980,
+     820990,
+     788841,
+     853138
+    ]
+   },
+   {
+    "stores": "KEEP",
+    "move": 0.8,
+    "result_then_gain": [
+     271957,
+     229067,
+     314847,
+     903471,
+     869395,
+     937547
+    ]
+   },
+   {
+    "stores": "KEEP",
+    "move": 1,
+    "result_then_gain": [
+     326944,
+     281797,
+     372092,
+     958458,
+     922975,
+     993940
+    ]
+   },
+   {
+    "stores": "TEN",
+    "move": 0,
+    "result_then_gain": [
+     -166678,
+     -204459,
+     -128898,
+     464835,
+     440580,
+     489090
+    ]
+   },
+   {
+    "stores": "TEN",
+    "move": 0.5,
+    "result_then_gain": [
+     119046,
+     72224,
+     165869,
+     750560,
+     721942,
+     779177
+    ]
+   },
+   {
+    "stores": "TEN",
+    "move": 0.8,
+    "result_then_gain": [
+     290481,
+     238047,
+     342916,
+     921995,
+     889509,
+     954480
+    ]
+   },
+   {
+    "stores": "TEN",
+    "move": 1,
+    "result_then_gain": [
+     404771,
+     348544,
+     460998,
+     1036285,
+     1000877,
+     1071692
+    ]
+   },
+   {
+    "stores": "TRY",
+    "move": 0,
+    "result_then_gain": [
+     -218687,
+     -235444,
+     -201929,
+     412827,
+     381919,
+     443734
+    ]
+   },
+   {
+    "stores": "TRY",
+    "move": 0.5,
+    "result_then_gain": [
+     -70430,
+     -95566,
+     -45294,
+     561083,
+     529081,
+     593086
+    ]
+   },
+   {
+    "stores": "TRY",
+    "move": 0.8,
+    "result_then_gain": [
+     18524,
+     -11639,
+     48687,
+     650037,
+     616379,
+     683695
+    ]
+   },
+   {
+    "stores": "TRY",
+    "move": 1,
+    "result_then_gain": [
+     77827,
+     44312,
+     111341,
+     709340,
+     674220,
+     744460
+    ]
+   }
+  ],
+  "cities": {
+   "Bengaluru": [
+    174699,
+    54.0
+   ],
+   "Mumbai": [
+    97259,
+    46.5
+   ],
+   "Gurugram": [
+    2228,
+    38.0
+   ],
+   "Hyderabad": [
+    16296,
+    38.6
+   ]
+  },
+  "share_needed_pct": {
+   "ten break even": 29.17,
+   "ten overtake six": 73.75
+  },
+  "stress": {
+   "As the brief costs it": [
+    -631513,
+    271957
+   ],
+   "Riders cost ₹5 more": [
+    -778228,
+    187536
+   ],
+   "Stores cost 10% more": [
+    -837593,
+    194677
+   ],
+   "10% fewer night orders": [
+    -774442,
+    167482
+   ],
+   "Zippto pays all discounts": [
+    -879615,
+    129196
+   ],
+   "Refunds written off in full": [
+    -1010512,
+    42082
+   ],
+   "Fee puts off 20% more orders": [
+    -631513,
+    63006
+   ],
+   "Refunds, discounts, stores": [
+    -1464693,
+    -177960
    ]
   }
  }

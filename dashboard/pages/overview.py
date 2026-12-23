@@ -22,7 +22,7 @@ def drill(f):
     if e.selection.rows: st.session_state.path = path+[d.k.iloc[e.selection.rows[0]]]; st.rerun()
 
 # verdict: fixed, always for the 8 weeks since launch
-n = m.kpis(con, bands=NIGHT); ctl = m.kpis(con, bands=NIGHT, group='Control'); fee = {r['city']: r for r in m.simulate(ui.arms(), 'all')}; plans = list(m.PLANS.values()); today = m.total(m.simulate(ui.arms(), **plans[0]))[0]; v, lo, hi = m.total(m.simulate(ui.arms(), **plans[3])); g = m.gain(ui.arms())
+n = m.kpis(con, bands=NIGHT); ctl = m.kpis(con, bands=NIGHT, group='Control'); fee = {r['city']: r for r in m.simulate(ui.arms(), 'all')}; plans = list(m.PLANS.values()); today = m.total(m.simulate(ui.arms(), **plans[0]))[0]; v, lo, hi = m.total(m.simulate(ui.arms(), **plans[3])); g = m.gain(ui.arms(), m.EIGHT, 1)
 call = {'Bengaluru': ('Keep', fig.GOOD), 'Mumbai': ('Prove it in 4 weeks', '#8A5A00'), 'Gurugram': ('Stop', fig.BAD), 'Hyderabad': ('Stop', fig.BAD)}
 rows = ''.join(f"<tr><td><b>{c}</b></td><td style='color:{call[c][1]}'><b>{call[c][0]}</b></td><td class='n'>{fee[c]['per_store_night']:.0f}</td><td class='n'>{fee[c]['breakeven']:.0f}</td></tr>" for c in m.CITIES)
 st.title(f"Nights lose {fig.inr(-n['cm'], 2)} an order. Fixing that is worth ₹{g[0]/1e5:.0f} lakh every 8 weeks.")

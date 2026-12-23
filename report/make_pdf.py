@@ -9,8 +9,8 @@ sys.path.insert(0, '.'); sys.stdout.reconfigure(encoding='utf-8')
 from core import metrics as m, figures as fig
 from dashboard import ui
 load = lambda n: json.load(open(f'outputs/{n}.json', encoding='utf8')); con = m.connect(); N = ['Night 00-04']; arms, E, F = load('arm_city'), load('experiment'), load('forecast')
-k = m.kpis(con, bands=N); ctl = m.kpis(con, bands=N, group='Control'); c = m.by(con, 'city', bands=N).set_index('k').reindex(m.CITIES); T = lambda **a: m.total(m.simulate(arms, **a))[0]; now, fee, plan = T(), T(fee='all'), T(fee='all', open_stores=m.STOP)
-CHARTS = {'breakeven': lambda: fig.breakeven(m.CITIES, (c.orders/224).tolist(), 2300/k['cm_before_store'], 2300/ctl['cm_before_store']), 'bridge': lambda: fig.bridge(now, fee-now, plan-fee, plan), 'stress': lambda: fig.stress([(n, *m.stress(con, arms, **a)) for n, a in m.STRESS.items()]),
+k = m.kpis(con, bands=N); ctl = m.kpis(con, bands=N, group='Control'); c = m.by(con, 'city', bands=N).set_index('k').reindex(m.CITIES); T = lambda **a: m.total(m.simulate(arms, **a))[0]; now, fee, plan = T(), T(fee='all'), T(fee='all', stores=m.EIGHT)
+CHARTS = {'breakeven': lambda: fig.breakeven(m.CITIES, (c.orders/224).tolist(), 2300/k['cm_before_store'], 2300/ctl['cm_before_store']), 'bridge': lambda: fig.bridge(now, fee-now, plan-fee, plan), 'stress': lambda: fig.stress([(n, *m.stress(con, arms, m.EIGHT, 1, **a)) for n, a in m.STRESS.items()]),
           'fade': lambda: fig.fade(E['weekly_lift_pct'], E['weekly_lift_lo'], E['weekly_lift_hi'], E['breakeven_lift_pct']), 'forecast': lambda: fig.forecast(F['actual'], {n: (x['weeks'], x['low'], x['high']) for n, x in F['lines'].items()})}
 HEIGHT = dict(breakeven=203, bridge=200, stress=240, fade=205, forecast=205)
 font = lambda fam, f, w, r: f"@font-face{{font-family:'{fam}';font-weight:{w};src:url(data:font/woff2;base64,{base64.b64encode(Path('static', f).read_bytes()).decode()}) format('woff2');unicode-range:{r}}}"

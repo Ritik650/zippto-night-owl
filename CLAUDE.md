@@ -66,8 +66,9 @@ Run everything from the repo root.
 
 ## Claims we don't make
 
-- "Nights are profitable." The plan is close to break-even: +₹0.69 lakh, or −₹1.73 lakh if refunds are written off in full. What holds up is the improvement: ₹7.01 lakh (95% range 6.65 to 7.36), and at least ₹4.8 lakh in all eight costings.
-- "Mumbai works." It is too close to call, so the decision is keep Bengaluru, prove Mumbai in 4 weeks, stop Gurugram and Hyderabad.
+- "Nights will be profitable" or "the plan can't lose." As the brief costs it, six stores make +₹2.72 lakh if 80% of a closed store's orders move and +₹0.52 lakh if none do. But the trial costs up to ₹1.09 lakh, so if no order moves the first 8 weeks end at −₹0.57 lakh. Refunds, all discounts and dearer stores together take the six stores to −₹1.78 lakh at 80%. What holds up is the lead over today: at least ₹5.1 lakh for the six stores in all eight costings, whatever share moves.
+- "Gurugram and Hyderabad work with two stores each." At 80% they add about ₹0.2 lakh, which can't be told apart from zero. They are a trial.
+- "80% of orders will move." No store has closed. It is an assumption, and the trial measures it.
 - "The control group shows what each city would earn." Its orders share store cost with free-delivery orders. Use `simulate()` instead.
 - "Night orders are proven to be extra." No group went without nights, so this rests on before-and-after data.
 - "Free delivery builds a habit." It brought in no measurable new night customers, and its lift shrank by two thirds.
