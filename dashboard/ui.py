@@ -1,5 +1,6 @@
 """Shared by every page: data connection, styles, the receipt, the filter row and KPI definitions."""
-import json, math, streamlit as st
+import base64, json, math, streamlit as st
+from pathlib import Path
 from core import metrics as m, figures as fig
 CFG = {'displayModeBar': False}
 @st.cache_resource
@@ -8,6 +9,12 @@ def con(): return _db().cursor()          # one cursor per run keeps sessions ap
 @st.cache_data
 def load(name): return json.load(open(f'outputs/{name}.json', encoding='utf8'))
 def arms(): return load('arm_city')
+
+def fonts():
+    """The fonts from static/, written into the CSS, for pages that can't load files: the till's iframe and the PDF."""
+    font = lambda fam, f, w, r: f"@font-face{{font-family:'{fam}';font-weight:{w};src:url(data:font/woff2;base64,{base64.b64encode(Path('static', f).read_bytes()).decode()}) format('woff2');unicode-range:{r}}}"
+    LATIN, EXT = 'U+0000-00FF,U+2000-206F,U+2190-2193,U+2212', 'U+0100-02AF,U+20A0-20CF'
+    return font('Anek Latin', 'anek-latin.woff2', '100 800', LATIN)+font('Anek Latin', 'anek-latin-ext.woff2', '100 800', EXT)+''.join(font('IBM Plex Mono', f'plex-mono{x}-{w}.woff2', w, r) for w in (400, 600) for x, r in (('', LATIN), ('-ext', EXT)))
 
 CSS = """<style>
 .block-container{padding-top:3.6rem;padding-bottom:4rem;max-width:1180px}

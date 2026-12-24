@@ -18,7 +18,7 @@ Run everything from the repo root.
 | `python -m tests.ai_benchmark 3 opus` | Scores fresh Claude sessions on the 12 questions, with no help. Uses your own Claude limit |
 | `streamlit run app.py` | Runs the dashboard |
 | `python report/make_pdf.py` | Builds `report/report.pdf` from the numbered section files in `report/` |
-| `python docs/make_images.py` | Retakes the README banner and screenshots. Run it after any visual change |
+| `python docs/make_images.py` | Retakes the README banner and screenshots, and stops if the till's totals differ from `simulate()`. Run it after any visual change |
 
 ## Where things go
 
@@ -27,7 +27,7 @@ Run everything from the repo root.
 | `sql/` | `night_owl.sql`: cleaning, the margin view and the 12 queries |
 | `pipeline/` | Scripts that read the data and write `outputs/`. A new one, `pipeline/x.py`, runs as `python -m pipeline.x` |
 | `core/` | Code shared by the dashboard, report and chat: `metrics.py`, `figures.py`, and the chat's `ask.py` |
-| `dashboard/` | `ui.py`, plus one file per page in `dashboard/pages/`, registered in `app.py` |
+| `dashboard/` | `ui.py`, the till at the top of the Overview (`till.py` and `till.html`), plus one file per page in `dashboard/pages/`, registered in `app.py` |
 | `tests/` | `check.py`, `locked.json`, and the chat's scoring script |
 | `data/`, `outputs/` | The dataset and the tables the dashboard reads; generated results |
 | `report/` | The report, one numbered file per section, and `make_pdf.py` |
@@ -58,7 +58,7 @@ Run everything from the repo root.
 1. `python -m tests.check` must print PASS before every commit. Never edit `tests/locked.json` to make it pass. Only add to it. A PASS with fewer checks than last time means something got switched off.
 2. Every KPI comes from `core/metrics.py`, every chart from `core/figures.py`. Pages and the report don't calculate their own.
 3. The experiment is read per assigned customer, including customers who never ordered at night. Always show the 95% range.
-4. Look: Anek Latin for text and IBM Plex Mono only on receipts, both from `static/`. Night indigo, day amber, free delivery magenta, control grey, gain green, loss red. The receipt is the one decorative idea, so keep everything around it plain. No chart has two y-axes. Take a screenshot after any visual change and look at it.
+4. Look: Anek Latin for text and IBM Plex Mono only on receipts, both from `static/`. Night indigo, day amber, free delivery magenta, control grey, gain green, loss red. Two pictures carry the look: the till, which shows a night, and the receipt, which shows one order. Keep everything around them plain. No chart has two y-axes. Take a screenshot after any visual change and look at it.
 5. Write for a CFO: short sentences, ₹ and lakh, no jargon without an explanation.
 6. Use the shortest code that stays readable. New comments go on their own line, never at the end of an existing one. Ask before adding a dependency.
 7. When a check fails or something you said turns out wrong, add a row to `docs/AI_LOG.md`.

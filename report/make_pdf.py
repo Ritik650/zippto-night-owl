@@ -1,6 +1,6 @@
 """python report/make_pdf.py  -> report/report.pdf from the numbered section files in report/, in the dashboard's fonts, colours and charts.
 <!-- chart:NAME -->, <!-- bills --> and <!-- queries --> are filled in from the same code the dashboard uses. Once: python -m playwright install chromium"""
-import base64, html, json, re, sys
+import html, json, re, sys
 from pathlib import Path
 import markdown
 from plotly.offline import get_plotlyjs
@@ -13,9 +13,7 @@ k = m.kpis(con, bands=N); ctl = m.kpis(con, bands=N, group='Control'); c = m.by(
 CHARTS = {'breakeven': lambda: fig.breakeven(m.CITIES, (c.orders/224).tolist(), 2300/k['cm_before_store'], 2300/ctl['cm_before_store']), 'bridge': lambda: fig.bridge(now, fee-now, plan-fee, plan), 'stress': lambda: fig.stress([(n, *m.stress(con, arms, **a)) for n, a in m.STRESS.items()]),
           'fade': lambda: fig.fade(E['weekly_lift_pct'], E['weekly_lift_lo'], E['weekly_lift_hi'], E['breakeven_lift_pct']), 'forecast': lambda: fig.forecast(F['actual'], {n: (x['weeks'], x['low'], x['high']) for n, x in F['lines'].items()})}
 HEIGHT = dict(breakeven=203, bridge=200, stress=240, fade=205, forecast=205)
-font = lambda fam, f, w, r: f"@font-face{{font-family:'{fam}';font-weight:{w};src:url(data:font/woff2;base64,{base64.b64encode(Path('static', f).read_bytes()).decode()}) format('woff2');unicode-range:{r}}}"
-LATIN, EXT = 'U+0000-00FF,U+2000-206F,U+2190-2193,U+2212', 'U+0100-02AF,U+20A0-20CF'
-CSS = font('Anek Latin', 'anek-latin.woff2', '100 800', LATIN)+font('Anek Latin', 'anek-latin-ext.woff2', '100 800', EXT)+''.join(font('IBM Plex Mono', f'plex-mono{x}-{w}.woff2', w, r) for w in (400, 600) for x, r in (('', LATIN), ('-ext', EXT)))+re.sub(r'</?style>', '', ui.CSS)+"""
+CSS = ui.fonts()+re.sub(r'</?style>', '', ui.CSS)+"""
 @page{size:A4;margin:15mm 17mm 16mm} html{font-size:10.6pt} body{font:400 11pt/1.4 'Anek Latin',sans-serif;color:#23233A;margin:0} p,li{font-size:11pt;line-height:1.4;margin:0 0 6pt} ul,ol{margin:0 0 6pt;padding-left:15pt} li{margin-bottom:3.5pt}
 h1{font-size:21pt!important;line-height:1.1!important;margin:0 0 7pt} h2{font-size:17pt;color:#2E299F!important;margin:0 0 7pt;break-before:page;break-after:avoid} h2.flow{break-before:auto;margin-top:20pt} h3{font-size:12.5pt!important;margin:11pt 0 3pt;padding:0!important;break-after:avoid} b,strong{font-weight:640}
 table{border-collapse:collapse;width:100%;font-size:9.2pt;line-height:1.35;margin:4pt 0 9pt;font-variant-numeric:tabular-nums} th,td{border-bottom:.7pt solid #C9CBDC;padding:3.6pt 9pt 3.6pt 0;text-align:left;vertical-align:top} th{color:#5F6178;font-weight:450} table,.chart,.bill,pre{break-inside:avoid}

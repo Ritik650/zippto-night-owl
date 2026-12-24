@@ -1,6 +1,6 @@
 import pandas as pd, streamlit as st
 from core import metrics as m, figures as fig
-from dashboard import ui
+from dashboard import till, ui
 con = ui.con(); NIGHT = ['Night 00-04']
 
 def drill(f):
@@ -21,13 +21,7 @@ def drill(f):
     a, b = st.columns([5, 1]); a.caption(f'Tick a row to open that {head.lower()}: city, then store, then date, then every order.'); b.download_button('Download CSV', t.to_csv(index=False), 'zippto_view.csv', 'text/csv')
     if e.selection.rows: st.session_state.path = path+[d.k.iloc[e.selection.rows[0]]]; st.rerun()
 
-# verdict: fixed, always for the 8 weeks since launch
-n = m.kpis(con, bands=NIGHT); ctl = m.kpis(con, bands=NIGHT, group='Control'); fee = m.simulate(ui.arms(), 'all', m.TEN, m.MOVE); T = lambda *a: m.total(m.simulate(ui.arms(), *a)); today = T()[0]; v, lo, hi = T('all', m.KEEP, m.MOVE); none = T('all', m.KEEP, 0)[0]
-rows = ''.join(f"<tr><td><b>{x['city']}</b></td><td style='color:{fig.GOOD if m.KEEP[x['city']] else '#8A5A00'}'><b>{'Keep' if m.KEEP[x['city']] else 'Try'} {x['stores']} of 4</b></td><td class='n'>{x['per_store_night']:.1f}</td><td class='n'>{x['breakeven']:.1f}</td></tr>" for x in fee)
-st.title('Charge everyone ₹25, keep 6 night stores, and try 4 more for four weeks')
-st.html(f"""<div class="hero"><div><p class="lead">Nights lose {fig.inr(-n['cm'], 2)} an order. That was <span class="nw">₹{-today/1e5:.2f} lakh</span> in 8 weeks. The 6 stores would make <span class="nw">{fig.lakh(v)}</span> (95% range {lo/1e5:.2f} to {hi/1e5:.2f}) if 80% of a closed store’s orders move to the next one, and <span class="nw">{fig.lakh(none)}</span> if none do.</p>
-<table class="plan"><caption>Orders per store each night, if everyone pays and 80% move</caption><tr><th></th><th></th><th class="n">Gets</th><th class="n">Needs</th></tr>{rows}</table></div>
-<div class="bills">{ui.bill('A night order', m.bill(con, bands=NIGHT), fig.NIGHT)}{ui.bill('A day order', m.bill(con, bands=m.BANDS[1:]), '#8A5A00')}</div></div>""")
+till.show(); n = m.kpis(con, bands=NIGHT); ctl = m.kpis(con, bands=NIGHT, group='Control')
 
 st.subheader('Explore the numbers'); f = ui.filters(); k = m.kpis(con, **f)
 if not k: st.info('No orders match these filters. Nights only exist from week 9.'); st.stop()

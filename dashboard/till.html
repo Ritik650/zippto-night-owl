@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>The till</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}</style></head><body><style>
+/*FONTS*/
+.till{--ink:#23233A;--mute:#5F6178;--rule:#D3D5E2;--night:#3D37C9;--go:#0A7D33;--owe:#C22338;background:#211D73;color:#fff;font:400 17px/1.45 'Anek Latin',system-ui,sans-serif;padding:clamp(20px,3.2vw,38px);border-radius:4px}
+.till *{box-sizing:border-box;min-width:0}
+.till h1{font-size:clamp(29px,4.1vw,46px);line-height:1.05;font-weight:650;letter-spacing:-.015em;margin:0 0 10px;max-width:21em;text-wrap:balance;min-height:2.1em}
+.till .lede{margin:0 0 20px;max-width:62em;font-size:18px;color:#DCDBF6}
+.till .bar{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;margin:0 0 20px}
+.till .seg{display:flex;flex-wrap:wrap;background:#37329A;border-radius:4px;padding:4px;gap:4px}
+.till button{font:600 16px/1.1 'Anek Latin',system-ui,sans-serif;color:#fff;background:none;border:0;border-radius:3px;padding:0 16px;min-height:44px;cursor:pointer}
+.till button:hover{background:#4A45B4}.till .seg button[aria-pressed=true]{background:#fff;color:#211D73}
+.till :focus-visible{outline:3px solid #FFC94D;outline-offset:2px}
+.till .play{border:1.5px solid #8F8BDD}
+.till .move{display:flex;flex-direction:column;gap:2px;font-size:15px;color:#DCDBF6;flex:1 1 240px;max-width:340px}.till .move b{color:#fff;font-weight:650}
+.till input[type=range]{accent-color:#fff;width:100%;height:26px;margin:0}
+.till .move[data-off=true]{visibility:hidden}.till .note{margin:16px 0 0;font-size:14.5px;color:#C5C3EF;max-width:70em}
+.till .body{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px;align-items:stretch}
+.till .paper{--z:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/14px 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/14px 51% repeat-x;-webkit-mask:var(--z);mask:var(--z);background:#fff;color:var(--ink);padding:22px 14px 20px}
+.till svg{display:block;width:100%;height:372px;touch-action:pan-y;font-family:'Anek Latin',system-ui,sans-serif}
+.till .rec{font:400 14px/1.7 'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;padding:24px 18px 24px;display:flex;flex-direction:column}
+.till .rec strong{font:650 21px/1.15 'Anek Latin',system-ui,sans-serif;display:block}.till .rec em{font-style:normal;color:var(--mute);display:block;padding-bottom:9px;border-bottom:1px dashed #A9ACBF;margin-bottom:8px}
+.till .rec div{display:flex;justify-content:space-between;gap:8px;margin-top:3px}.till .rec small{color:var(--mute);font-size:12.5px;display:block;margin-top:-5px}
+.till .rec .run{margin-top:0}.till .rec .sum{border-top:1px dashed #A9ACBF;margin-top:7px;padding-top:9px;font-weight:600;font-size:16px}.till .rec .vs{color:var(--mute);margin-top:2px}
+@media(max-width:860px){.till .body{grid-template-columns:minmax(0,1fr)}.till .rec{max-width:360px}}
+@media(max-width:560px){.till .move[data-off=true]{display:none}.till svg{height:350px}.till .paper{padding-inline:8px}.till .seg{display:grid;grid-template-columns:auto 1fr 1fr;width:100%}.till .seg button{padding:0 8px;font-size:15px}.till h1{min-height:0}}
+</style>
+<section class="till" aria-label="How a night store pays off its cost">
+ <h1 id="t-h"></h1><p class="lede" id="t-l"></p>
+ <div class="bar">
+  <div class="seg" role="group" aria-label="Choose a plan"><button id="t-0">Today</button><button id="t-1">₹25 for everyone</button><button id="t-2">Keep 6, try 4</button></div>
+  <button class="play" id="t-play">Play the night</button>
+  <label class="move" id="t-mv"><span>Orders that move when a store closes: <b id="t-mt"></b></span><input type="range" id="t-m" min="0" max="100" step="5" value="0"></label>
+ </div>
+ <div class="body"><div class="paper"><svg id="t-svg" role="img" aria-label="What the average store in each city still owes, from midnight to 4 AM"></svg></div><div class="paper rec" id="t-rec"></div></div>
+ <p class="note" id="t-n"></p>
+</section>
+<script>{
+const D=/*DATA*/null/*END*/;
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rs=v=>(v<0?'−':'')+'₹'+Math.abs(Math.round(v)).toLocaleString('en-IN'),lk=v=>(v<0?'−':'+')+(Math.abs(v)/1e5).toFixed(2),lakh=v=>lk(v).replace(/^./,'$&₹')+' lakh',clock=m=>{const h=Math.floor(m/60),x=String(Math.floor(m%60)).padStart(2,'0');return(h?h:12)+':'+x};
+let plan=2,move=D.move,now=240,hover=null,raf=0,shown=null;
+const stores=(i,p=plan)=>p<2?4:D.stores[i];
+const cell=(c,i,p=plan)=>{const[o,v]=p?c.fee:c.now,k=stores(i,p);return{o:p<2?o:o*(k+(4-k)*move)/k,v}};      // orders per open store, and what one order pays back
+const cum=(c,m)=>{const n=c.cum.length-1,x=m/240*n,j=Math.min(n-1,Math.floor(x));return c.cum[j]+(c.cum[j+1]-c.cum[j])*(x-j)};
+const owe=(c,s,m)=>-D.cost+s.o*s.v*cum(c,m);
+const paid=(c,s)=>{if(owe(c,s,240)<0)return null;let a=0,b=240;while(b-a>.05){const x=(a+b)/2;owe(c,s,x)<0?a=x:b=x}return b};
+const made=(i,p=plan)=>{const s=cell(D.cities[i],i,p);return stores(i,p)*D.nights*(s.o*s.v-D.cost)},sum=(I,p=plan)=>I.reduce((t,i)=>t+made(i,p),0),ALL=[0,1,2,3],KEEP=ALL.filter(i=>D.cities[i].keep),TRY=ALL.filter(i=>!D.cities[i].keep);
+// Round the lines so they always add up to the printed sum: round down, then give the missing hundredths to the lines rounded down the most
+const fit=(V,t)=>{const x=V.map(v=>v/1e3),f=x.map(Math.floor);x.map((v,i)=>i).sort((a,b)=>x[b]-f[b]-x[a]+f[a]).slice(0,t-f.reduce((a,b)=>a+b,0)).forEach(i=>f[i]++);return f.map(v=>v*1e3)};
+function words(){
+ const S=D.cities.map((c,i)=>cell(c,i)),n=ALL.reduce((t,i)=>t+stores(i),0),o=S.reduce((t,s,i)=>t+s.o*stores(i),0)/n,v=S.reduce((t,s,i)=>t+s.o*s.v*stores(i),0)/(o*n),end=o*v-D.cost,pc=Math.round(move*100);
+ const six=sum(KEEP,2),k=i=>(D.stores[i]+(4-D.stores[i])*move)/4,wide=1.96*Math.hypot(...KEEP.map(i=>k(i)*D.cities[i].se)),was=sum(ALL,0);
+ $('t-h').textContent=plan==0?`Every night store opens ₹2,300 down. By 4 AM the average one is still ₹${Math.round(-end)} short.`:plan==1?`Charge everyone ₹25 and the average store is ₹${Math.round(-end)} short.`:'Charge everyone ₹25, keep 6 night stores, and try 4 more for four weeks.';
+ $('t-l').textContent=plan==2?`Nights lost ₹${(-was/1e5).toFixed(2)} lakh in 8 weeks. The 6 stores would make ${lakh(six)} (95% range ${lk(six-wide)} to ${lk(six+wide)}) if ${pc==0?'none':pc==100?'all':pc+'%'} of a closed store’s orders move to the next one.`:`Each order pays back ${plan?'about ₹'+Math.round(v):'₹'+v.toFixed(2)} after the rider and packaging. A store needs ${Math.round(D.cost/v)} orders a night and gets ${Math.round(o)}.`+(plan==1?' Only Bengaluru gets there.':'');
+ [0,1,2].forEach(i=>$('t-'+i).setAttribute('aria-pressed',i==plan));$('t-mv').dataset.off=plan!=2;$('t-mt').textContent=pc+'%';$('t-m').value=pc;
+ const row=(i,x)=>`<div><span>${D.cities[i].name}</span><span>${lk(x)}</span></div><small>${stores(i)} stores × ${Math.round(S[i].o)} orders</small>`,rows=(I,t)=>fit(I.map(i=>made(i)),t).map((x,j)=>row(I[j],x)).join(''),line=(c,a,x)=>`<div class="${c}"><span>${a}</span><span>${lk(x)}</span></div>`,h=v=>Math.round(v/1e3),t=sum(ALL),trial=h(t)-h(six);
+ $('t-rec').innerHTML='<strong>8 weeks of nights</strong>'+(plan==2?`<em>₹ lakh, if ${pc}% move</em>`+rows(KEEP,h(six))+line('sum','6 to keep',six)+rows(TRY,trial)+line('sum','4 on trial',trial*1e3)+'<small class="run">if they ran all 8 weeks</small>'+line('vs','6 against today',six-was):`<em>₹ lakh, ${n} stores</em>`+rows(ALL,h(t))+line('sum','Loses',t)+(plan?line('vs','Better by',t-was):''));
+ // docs/make_images.py compares these with simulate()
+ $('t-rec').dataset.rupees=JSON.stringify(plan==2?[six,six-wide,six+wide,sum(TRY)]:[t]);
+ $('t-n').textContent='Average night, 28 September to 22 November 2026. “On pace” is how many orders one store needs by that hour. '+(plan==2?(()=>{const x=move;move=0;const a=sum(TRY,2)/2,b=sum(KEEP,2);move=x;return `No store has closed yet, so ${pc}% is an assumption. If no orders move, the four-week trial costs ₹${(-a/1e5).toFixed(2)} lakh and the first 8 weeks end at ${lakh(a+b)}.`})():plan==1?'“₹25 for everyone” scales up the control group, who were picked at random and already pay.':'');
+}
+function el(n,a,t){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;return e}
+function draw(){
+ const g=$('t-svg'),W=g.clientWidth,H=g.clientHeight;if(!W)return;g.setAttribute('viewBox',`0 0 ${W} ${H}`);g.replaceChildren();
+ const sm=W<520,L=sm?50:92,R=sm?96:136,T=22,B=sm?46:54,x=m=>L+m/240*(W-L-R),y=v=>T+(1300-v)/3600*(H-T-B),add=(n,a,t)=>g.append(el(n,a,t)),ink='#23233A',mute='#5F6178',w=(i)=>shown[i].o*stores(i),tot=D.cities.reduce((a,_,i)=>a+w(i),0),need=D.cost*tot/D.cities.reduce((a,_,i)=>a+w(i)*shown[i].v,0),share=m=>D.cities.reduce((a,c,i)=>a+w(i)*cum(c,m),0)/tot;
+ for(const[v,t]of[[1000,'₹1,000 up'],[0,'Paid for'],[-1000,'₹1,000 owed'],[-2000,'₹2,000 owed']]){add('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:v?'#E3E4EE':ink,'stroke-width':v?1:1.6});add('text',{x:L-8,y:y(v)+4,'text-anchor':'end','font-size':sm?11:13,fill:v?mute:ink,'font-weight':v?400:650},sm&&v?t.replace(' owed','').replace(' up',''):t)}
+ ['12 AM','1 AM','2 AM','3 AM','4 AM'].forEach((t,i)=>{add('text',{x:x(i*60),y:H-B+20,'text-anchor':'middle','font-size':sm?12:14,fill:ink},t);add('text',{x:x(i*60),y:H-B+(sm?37:40),'text-anchor':'middle','font-size':sm?12:13,fill:mute},i?Math.round(need*share(i*60))+(sm?'':' orders'):'On pace:')});
+ const ends=[];
+ D.cities.forEach((c,i)=>{const s=shown[i],p=paid(c,s),pts=(a,b)=>{const r=[];for(let m=a;m<b;m+=5)r.push(m);r.push(b);return r.map((m,j)=>(j?'L':'M')+x(m).toFixed(1)+' '+y(owe(c,s,m)).toFixed(1)).join('')},stop=p==null?now:Math.min(now,p);
+  add('path',{d:pts(0,stop),fill:'none',stroke:'#3D37C9','stroke-width':2.6,'stroke-linecap':'round'});
+  if(p!=null&&now>=p){add('path',{d:pts(p,now),fill:'none',stroke:'#0A7D33','stroke-width':3.4,'stroke-linecap':'round'});add('circle',{cx:x(p),cy:y(0),r:6,fill:'#0A7D33',stroke:'#fff','stroke-width':2});}
+  const e=owe(c,s,now);add('circle',{cx:x(now),cy:y(e),r:5,fill:e<0?'#3D37C9':'#0A7D33',stroke:'#fff','stroke-width':2});ends.push({c,e,p,y:y(e)});
+ });
+ const f=ends.filter(e=>e.p!=null&&now>=e.p).sort((a,b)=>a.p-b.p);let last=-99;if(!sm)f.forEach(e=>{const q=x(e.p),low=q>W-R-34||q-last<38;add('text',{x:q+(low?6:0),y:y(0)+(low?25:-12),'text-anchor':low?'end':'middle','font-size':14,'font-weight':650,fill:ink},clock(e.p));last=low?last:q});
+ ends.sort((a,b)=>a.y-b.y);const gap=sm?31:37;for(let i=1;i<4;i++)ends[i].l=0;ends.forEach((e,i)=>e.l=i?Math.max(e.y,ends[i-1].l+gap):e.y);const over=ends[3].l-(H-B-10);if(over>0)for(let i=3;i>=0;i--){ends[i].l=Math.min(ends[i].l,i==3?H-B-10:ends[i+1].l-gap)}
+ ends.forEach(e=>{const X=x(now)+(sm?9:13);add('text',{x:X,y:e.l,'font-size':sm?13:15.5,'font-weight':650,fill:ink},e.c.name);add('text',{x:X,y:e.l+(sm?14:16),'font-size':sm?12:13.5,fill:e.e<0?'#C22338':'#0A7D33','font-weight':600},sm&&e.e>=0?'paid at '+clock(e.p):rs(Math.abs(e.e))+(e.e<0?(now<240?' owed':' short'):' ahead'))});
+ if(now<240)add('text',{x:x(now),y:14,'text-anchor':'middle','font-size':15,'font-weight':650,fill:ink},clock(now)+' AM');
+ if(hover!=null&&now==240){const X=x(hover);add('line',{x1:X,x2:X,y1:T,y2:H-B,stroke:mute,'stroke-dasharray':'3 3'});const bw=sm?152:176,bx=X+12+bw>W-R+40?X-12-bw:X+12;add('rect',{x:bx,y:T+4,width:bw,height:100,fill:'#23233A',rx:3});add('text',{x:bx+10,y:T+22,'font-size':13,fill:'#fff','font-weight':650},clock(hover)+' AM');D.cities.forEach((c,i)=>{const v=owe(c,shown[i],hover);add('text',{x:bx+10,y:T+40+i*18,'font-size':13,fill:'#fff'},c.name);add('text',{x:bx+bw-10,y:T+40+i*18,'font-size':13,fill:'#fff','text-anchor':'end'},rs(Math.abs(v))+(v<0?' owed':' up'))})}
+}
+function go(){words();const to=D.cities.map((c,i)=>cell(c,i));cancelAnimationFrame(raf);if(!shown||calm){shown=to;draw();return}
+ const from=shown.map(s=>({...s})),t0=performance.now();(function f(t){const q=Math.min(1,Math.max(0,(t-t0)/520)),e=1-(1-q)**3;shown=to.map((s,i)=>({o:from[i].o+(s.o-from[i].o)*e,v:from[i].v+(s.v-from[i].v)*e}));draw();if(q<1)raf=requestAnimationFrame(f)})(t0)}
+[0,1,2].forEach(i=>$('t-'+i).onclick=()=>{plan=i;now=240;go()});
+$('t-m').oninput=e=>{move=e.target.value/100;now=240;words();shown=D.cities.map((c,i)=>cell(c,i));draw()};
+$('t-play').onclick=()=>{cancelAnimationFrame(raf);hover=null;if(calm){now=240;draw();return}const t0=performance.now();(function f(t){now=Math.min(240,Math.max(0,(t-t0)/5200*240));draw();if(now<240)raf=requestAnimationFrame(f)})(t0)};
+const sv=$('t-svg'),pt=e=>{const b=sv.getBoundingClientRect(),W=b.width,sm=W<520,L=sm?50:92,R=sm?96:136,m=(e.clientX-b.left-L)/(W-L-R)*240;hover=m>=0&&m<=240?m:null;if(now==240)draw()};
+sv.onpointermove=pt;sv.onpointerdown=pt;sv.onpointerleave=()=>{hover=null;if(now==240)draw()};
+const ro=new ResizeObserver(()=>shown&&draw());ro.observe(sv);go();document.fonts?.ready.then(()=>draw());
+}</script>
+</body></html>
