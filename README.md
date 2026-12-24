@@ -10,7 +10,9 @@ Zippto, a 10-minute grocery app, launched midnight to 4 AM delivery in four citi
 
 ## The decision
 
-Charge everyone the ₹25 night fee, keep 6 of the 16 night stores, and try 4 more for four weeks. Nights lost ₹6.32 lakh in 8 weeks. The 6 stores would make **+₹2.72 lakh** (95% range 2.29 to 3.15) if 80% of a closed store's orders move to the next one, and +₹0.52 lakh (0.18 to 0.86) if none do.
+![The first screen: what each night store still owes from midnight to 4 AM, and a receipt for 8 weeks of nights](docs/overview.png)
+
+**Charge everyone the ₹25 night fee, keep 6 of the 16 night stores, and try 4 more for four weeks.** Nights lost ₹6.32 lakh in 8 weeks. The 6 stores would make **+₹2.72 lakh** (95% range 2.29 to 3.15) if 80% of a closed store's orders move to the next one, and +₹0.52 lakh (0.18 to 0.86) if none do.
 
 | City | Night stores | Orders per store each night, if 80% move | Needed to break even |
 |---|---|---:|---:|
@@ -22,6 +24,10 @@ Charge everyone the ₹25 night fee, keep 6 of the 16 night stores, and try 4 mo
 - **The CFO is right that nights lose money:** ₹21.52 an order.
 - **Growth is right that customers come back:** about a third of launch-week night customers order at night again in each later week. But random ordering would give almost the same, so it isn't proof of a habit, and nights don't lift day orders.
 - **Free delivery is the wrong tool:** it lifted night orders 14.9% and needed 66% to pay for itself. The lift also shrank, from 22.4% in the first four weeks to 7.5% in the last four.
+
+## The one number nobody knows
+
+No store has closed yet, so nobody knows how many of its orders would move to the next one. The dashboard's Decision page lets you change that number and see the result. Customers don't belong to a store: their next night order comes from the same one 25.1% of the time, and chance gives 25.0%. The trial measures the rest.
 
 ![The Decision page: a slider for the share of orders that moves, and what 6, 8 and 10 stores make at each share](docs/what-if.png)
 
