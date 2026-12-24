@@ -192,6 +192,80 @@
     "repeat_rate": 32.23,
     "on_time": 65.8
    }
+  },
+  {
+   "filters": {
+    "bands": [
+     "Night 00-04"
+    ],
+    "group": "Control"
+   },
+   "expect": {
+    "orders": 13589.0,
+    "gmv": 6448561.05,
+    "aov": 474.54,
+    "cm": -8.31,
+    "repeat_rate": 83.26,
+    "on_time": 80.26
+   }
+  },
+  {
+   "filters": {
+    "bands": [
+     "Night 00-04"
+    ],
+    "weeks": [
+     12,
+     12
+    ]
+   },
+   "expect": {
+    "orders": 3560.0,
+    "gmv": 1686686.26,
+    "aov": 473.79,
+    "cm": -23.82,
+    "repeat_rate": 16.93,
+    "on_time": 80.42
+   }
+  },
+  {
+   "filters": {
+    "weeks": [
+     1,
+     8
+    ]
+   },
+   "expect": {
+    "orders": 143255.0,
+    "gmv": 82627400.76,
+    "aov": 576.79,
+    "cm": 97.48,
+    "repeat_rate": 79.87,
+    "on_time": 66.51
+   }
+  },
+  {
+   "filters": {
+    "bands": [
+     "Morning 06-12"
+    ],
+    "cities": [
+     "Hyderabad"
+    ],
+    "group": "Free delivery",
+    "weeks": [
+     1,
+     1
+    ]
+   },
+   "expect": {
+    "orders": 341.0,
+    "gmv": 189713.5,
+    "aov": 556.34,
+    "cm": 93.98,
+    "repeat_rate": 6.25,
+    "on_time": 65.1
+   }
   }
  ],
  "plans": {

@@ -44,6 +44,14 @@ from streamlit.testing.v1 import AppTest
 for p in sorted(Path('dashboard/pages').glob('*.py')):          # every page must open without an error. Full path: AppTest reads relative paths from this file's folder
     t = AppTest.from_file(str(p.resolve()), default_timeout=90).run(); same('screen', f'errors on {p.name}: {[e.value for e in t.exception]}', len(t.exception), 0)
     for i, want in enumerate(L['screen'].get(p.stem, [])): same('screen', f'{p.stem} card {i+1}', t.metric[i].value if i < len(t.metric) else 'missing', want)
+# the Overview under awkward filters, then a new filter in the middle of a drill-down, which must start the drill-down again
+def overview(**state):
+    t = AppTest.from_file(str(Path('dashboard/pages/overview.py').resolve()), default_timeout=90)
+    for k, v in state.items(): t.session_state[k] = v
+    return t.run()
+for s in (dict(city=m.CITIES), dict(group='Control', weeks=(12, 12), metric='Repeat rate'), dict(band=[], weeks=(1, 1))): t = overview(**s); same('screen', f'overview {s}: errors or missing cards', (len(t.exception), len(t.metric)) == (0, 6), True)
+t = overview(weeks=(1, 8)); same('screen', 'nights before launch: says there are none', (len(t.exception), len(t.metric), len(t.info)) == (0, 0, 1), True)
+t = overview(); t.session_state['path'] = ['Mumbai']; t.run(); inside = [b.label for b in t.button]; t.session_state['city'] = ['Bengaluru']; t.run(); same('screen', 'a new filter restarts the drill-down', 'Mumbai' in inside and not t.exception and t.session_state['path'] == [], True)
 # 6. experiment readout, store tests and forecast, written by pipeline/analysis.py and pipeline/store_tests.py
 def flat(x, k=''): return [(k, x)] if not isinstance(x, (dict, list)) else [y for i, v in (x.items() if isinstance(x, dict) else enumerate(x)) for y in flat(v, f'{k}.{i}'.strip('.'))]
 for part in ('experiment', 'store_tests', 'forecast'):

@@ -32,7 +32,7 @@ l, r = st.columns([1, 1.12], gap='medium')
 with l:
     st.subheader('Margin per order, by hour band and city'); d = pd.concat([m.by(con, 'city', **{**f, 'bands': [b]}).assign(band=b) for b in m.BANDS]).pivot(index='band', columns='k', values='cm')
     st.plotly_chart(fig.heat(d.reindex(index=[b for b in m.BANDS if b in d.index], columns=[c for c in m.CITIES if c in d.columns])), config=ui.CFG, key='heat')
-    st.caption('City, week and group filters apply. All five hour bands always show.')
+    st.caption('The city, week and group filters apply here. The hour band filter doesn’t.')
 with r:
     st.subheader('Where the money goes'); st.html('<div class="bills pair">'+ui.bill('A night order', m.bill(con, **{**f, 'bands': NIGHT}), fig.NIGHT)+ui.bill('A day order', m.bill(con, **{**f, 'bands': m.BANDS[1:]}), '#8A5A00')+'</div>')
 st.subheader('Week by week'); pick = st.segmented_control('Metric', [c[0] for c in ui.CARDS], default='Margin per order', required=True, key='metric', bind='query-params', label_visibility='collapsed', wrap=True); key = dict((a, b) for a, b, _ in ui.CARDS)[pick]
