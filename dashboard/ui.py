@@ -28,6 +28,7 @@ p,li{font-size:1.06rem;line-height:1.5} .lead{font-size:1.2rem;line-height:1.5;m
 .bill b{font-weight:600} .bill .t{font:620 1.3rem/1.2 'Anek Latin',sans-serif;display:block} .bill .s{color:#5F6178;display:block;padding-bottom:.55rem;border-bottom:1px dashed #A9ACBF;margin-bottom:.5rem}
 .bill div{display:flex;justify-content:space-between} .bill .sum{border-top:1px dashed #A9ACBF;margin-top:.5rem;padding-top:.55rem;font-weight:600;font-size:1.02rem}
 table.plan{border-collapse:collapse;width:100%;max-width:34rem;font-size:1.06rem} .plan td{border:0;border-top:1px solid #C9CBDC;padding:.5rem .7rem .5rem 0;vertical-align:top} .plan tr:last-child td{border-bottom:1px solid #C9CBDC} .plan caption{caption-side:top;text-align:left;color:#5F6178;padding-bottom:.1rem;font-size:1.02rem} .plan b{font-weight:640} .plan th{text-align:left;font-weight:450;color:#5F6178;padding:0 .7rem .35rem 0;border:0} .plan .n{text-align:right;font-variant-numeric:tabular-nums} table.plan.full{max-width:none;font-size:1rem}
+.bills.pair .bill{flex:1 1 13rem;width:auto}
 .say{max-width:46rem} .say p{margin:0 0 .75rem}
 @media(max-width:640px){h1{font-size:2rem!important}.bill{width:100%}}
 </style>"""

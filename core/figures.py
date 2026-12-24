@@ -70,6 +70,13 @@ def pnl(rows):
     base(f, 300); f.update_yaxes(title='8-week result, ₹ lakh', tickformat='.1f', zeroline=True, range=[min(-1.0, min(v-s for v, s in zip(y, e))*1.25), max(1.6, max(v+s for v, s in zip(y, e))*1.25)]); f.update_xaxes(tickfont=dict(color=INK, size=14))
     return f
 
+def heat(d):
+    """Margin per order: hour bands down, cities across. The value is printed in every cell, so the colour only repeats it."""
+    f = go.Figure(go.Heatmap(z=d.values, x=list(d.columns), y=[b.replace(' ', '<br>') for b in d.index], zmin=-100, zmid=0, zmax=100, colorscale=[[0, '#E58A97'], [.5, '#FFFFFF'], [1, '#A9D8B8']], showscale=False, xgap=3, ygap=3,
+                             text=[[inr(v, 2) if v == v else 'No orders' for v in r] for r in d.values], texttemplate='%{text}', textfont=dict(color=INK, size=14), hovertemplate='%{x}, %{y}: %{text}<extra></extra>'))
+    base(f, 78+50*len(d)); f.update_xaxes(side='top', tickfont=dict(color=INK, size=13), tickangle=0); f.update_yaxes(autorange='reversed', showgrid=False, tickfont=dict(color=INK, size=13))
+    return f
+
 def fade(lift, lo, hi, need):
     wk = list(range(1, len(lift)+1)); f = go.Figure()
     f.add_trace(go.Scatter(x=wk+wk[::-1], y=hi+lo[::-1], fill='toself', fillcolor='rgba(208,58,122,.16)', mode='lines', line=dict(width=0), hoverinfo='skip')); f.add_trace(go.Scatter(x=wk, y=lift, mode='lines+markers', line=dict(color=FREE, width=3), marker=dict(size=8), customdata=list(zip(lo, hi)), hovertemplate='Week %{x}: %{y:+.1f}% (95% range %{customdata[0]:.1f} to %{customdata[1]:.1f})<extra></extra>'))
