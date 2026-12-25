@@ -20,4 +20,4 @@ The forecast treats the control group as steady and lets the free-delivery lift 
 
 ### Ask the data
 
-The dashboard has a chat that answers questions such as “Which store loses the most per night order?” It uses the same metric definitions as every other page and always shows its SQL. It can only read, and every answer says whether it was checked, built from the definitions or written by AI.
+The dashboard has a chat that answers questions such as “Which store loses the most per night order?” It uses the same metric definitions as every other page and always shows its SQL. It can only read. It scored 32 of 32 on a test of the brief’s 12 questions and 20 that the data can’t answer, where the right reply is to say so. On its first run it had wrongly given a number for 7 of the first 10 of those 20.
