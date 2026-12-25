@@ -6,7 +6,7 @@
 
 Zippto, a 10-minute grocery app, launched midnight to 4 AM delivery in four cities and gave a random half of its customers free night delivery. The CFO says nights burn cash. Growth says they build a habit. This project settles it with 16 weeks of orders.
 
-**[Open the dashboard](https://zippto-night-owl-ritik650.streamlit.app)**. The report's sections are in [`report/`](report), starting with the [CFO memo](report/1_cfo_memo.md).
+**[Open the dashboard](https://zippto-night-owl-ritik650.streamlit.app)**. **[Read the report](report/report.pdf)**. Page 1 is the CFO memo.
 
 ## The decision
 
@@ -35,6 +35,8 @@ No store has closed yet, so nobody knows how many of its orders would move to th
 
 - Every answer is calculated twice, in SQL and in pandas, and the two must match.
 - `tests/check.py` runs over 400 checks across the SQL, pandas, the metrics, every dashboard page and the chat. It runs on every push.
+- The chat is scored on 32 questions, including 20 it should refuse to answer. The Ask the data page shows the score.
+- AI got the 12 answers right in [three runs out of three](docs/ai_benchmark.md) with no help. Where it went wrong was what they mean, and [the log](docs/AI_LOG.md) lists every case.
 - On the Data quality page you can skip any cleaning step and see which answers go wrong.
 - The plan is tested under eight costings. The 6 stores stay at least ₹5.1 lakh ahead of today in all of them, however many orders move.
 
