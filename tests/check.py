@@ -48,6 +48,9 @@ from streamlit.testing.v1 import AppTest
 for p in sorted(Path('dashboard/pages').glob('*.py')):          # every page must open without an error. Full path: AppTest reads relative paths from this file's folder
     t = AppTest.from_file(str(p.resolve()), default_timeout=90).run(); same('screen', f'errors on {p.name}: {[e.value for e in t.exception]}', len(t.exception), 0)
     for i, want in enumerate(L['screen'].get(p.stem, [])): same('screen', f'{p.stem} card {i+1}', t.metric[i].value if i < len(t.metric) else 'missing', want)
+# the 12 answers and their queries must be on the live link, not only in the PDF
+t = AppTest.from_file(str(Path('dashboard/pages/report.py').resolve()), default_timeout=90).run(); words = ' '.join(x.value for x in t.markdown); same('screen', 'queries on the Memo and 12 answers page', len(t.code), 12)
+for x in L['memo_page']: same('screen', f'Memo and 12 answers page: {x}', 'present' if x in words else 'missing', 'present')
 # the Overview under awkward filters, then a new filter in the middle of a drill-down, which must start the drill-down again
 def overview(**state):
     t = AppTest.from_file(str(Path('dashboard/pages/overview.py').resolve()), default_timeout=90)

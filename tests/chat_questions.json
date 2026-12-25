@@ -1,5 +1,31 @@
 {
- "The brief's 12 questions": [
+ "The 12 questions, word for word, both versions": [
+  ["How many **delivered orders** are there after cleaning (all 16 weeks)?", "316981"],
+  ["What is the **net GMV** (GMV minus refunds) by city since launch? Rank the cities.", "32123772"],
+  ["What **share of orders** since launch are night orders (%)?", "16.89"],
+  ["What is the **average order value** (GMV) of night orders and of day orders since launch?", "475.08"],
+  ["What is the **on-time %** (delivered within the promised minutes) for night and for day orders since launch?", "80.31"],
+  ["What is the **contribution margin per order** for night and for day orders since launch (net revenue after discounts, minus rider cost, packaging and night store cost, including store-nights with no orders)?", "-21.52"],
+  ["Which **city** has the most negative contribution margin per night order?", "**Hyderabad** (−₹52.14)"],
+  ["What is the **night repeat rate**: of customers with at least one night order since launch, what % placed 2 or more?", "85.72"],
+  ["What is the **refund rate** (refunded GMV as % of GMV) for night and for day orders since launch?", "**Night** (2.72%)"],
+  ["How many **duplicate order rows** did you remove?", "3702"],
+  ["How many **raw rows** have timestamps stamped in UTC?", "102224"],
+  ["Experiment: how many **night orders per assigned user** did the free-delivery group and the control group place since launch, and what is the % lift?", "14.85"],
+  ["How many delivered orders are there after cleaning (all 16 weeks)?", "316981"],
+  ["Net GMV (GMV minus refunds) by city since launch, ranked.", "32123772"],
+  ["Share of orders since launch that are night orders (%).", "16.89"],
+  ["Average order value (GMV) of night and of day orders since launch.", "475.08"],
+  ["On-time % (delivered within the promised minutes) for night and day orders since launch.", "80.31"],
+  ["Contribution margin per order for night and day orders since launch (net revenue after discounts, minus rider, packaging and night store cost, including store-nights with no orders).", "-21.52"],
+  ["Which city has the most negative contribution margin per night order?", "**Hyderabad** (−₹52.14)"],
+  ["Night repeat rate: of customers with a night order since launch, what % placed 2 or more?", "85.72"],
+  ["Refund rate (refunded GMV as % of GMV) for night and day orders since launch.", "**Night** (2.72%)"],
+  ["How many duplicate order rows did you remove?", "3702"],
+  ["How many raw rows have timestamps in UTC?", "102224"],
+  ["Experiment: night orders per assigned user in the free-delivery and control groups since launch, and the % lift.", "14.85"]
+ ],
+ "The 12 questions, shortened": [
   ["How many orders were delivered after cleaning?", "316981"],
   ["What was net GMV by city since launch, ranked?", "32123772"],
   ["What share of orders were placed at night?", "16.89"],

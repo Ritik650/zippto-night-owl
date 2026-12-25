@@ -909,5 +909,6 @@
    }
   }
  },
- "night15": {"orders with the code": 5317, "share of night orders, %": 18.12, "discount given": 318079, "cost at 22%": 69977, "basket with the code": 472.33, "basket without it": 475.68, "share of orders it can lose, %": 20.45}
+ "night15": {"orders with the code": 5317, "share of night orders, %": 18.12, "discount given": 318079, "cost at 22%": 69977, "basket with the code": 472.33, "basket without it": 475.68, "share of orders it can lose, %": 20.45},
+ "memo_page": ["316,981", "₹3,21,23,772", "16.89%", "₹475.08", "80.31%", "−₹21.52", "−₹52.14", "85.72%", "2.72%", "3,702", "102,224", "14.85%"]
 }

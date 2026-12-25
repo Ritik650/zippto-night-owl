@@ -35,7 +35,7 @@ No store has closed yet, so nobody knows how many of its orders would move to th
 
 - Every answer is calculated twice, in SQL and in pandas, and the two must match.
 - `tests/check.py` runs over 400 checks across the SQL, pandas, the metrics, every dashboard page and the chat. It runs on every push.
-- The chat is scored on 132 questions, 100 of them ordinary ones written by a separate Claude session. It got 113 right, declined 19 and gave no wrong number. It answers only when it has used every word that could change the number.
+- The chat is scored on 156 questions: the brief's 12, word for word and shortened, 20 it should refuse, and 100 ordinary ones written by a separate Claude session. It got 137 right, declined 19 and gave no wrong number. It answers only when it has used every word that could change the number.
 - AI got the 12 answers right in [three runs out of three](docs/ai_benchmark.md) with no help. Where it went wrong was what they mean, and [the log](docs/AI_LOG.md) lists every case.
 - On the Data quality page you can skip any cleaning step and see which answers go wrong.
 - The plan is tested under eight costings. The 6 stores stay at least ₹5.1 lakh ahead of today in all of them, however many orders move.
@@ -53,11 +53,11 @@ No store has closed yet, so nobody knows how many of its orders would move to th
 |---|---|---|---|
 | M1. Data quality | Pages 3 and 4 | Data quality | `sql/night_owl.sql`, `pipeline/dq.py` |
 | M2. Unit economics by hour band and city | Pages 5 to 7 | Overview, Decision | `core/metrics.py` |
-| M3. The 12 questions | Page 2, queries on page 11 | Ask the data | `sql/night_owl.sql`, `pipeline/verify.py` |
+| M3. The 12 questions | Page 2, queries on page 11 | Memo and 12 answers | `sql/night_owl.sql`, `pipeline/verify.py` |
 | M4. The experiment | Page 8 | Experiment | `pipeline/analysis.py` |
-| M5. Dashboard | | [All five pages](https://zippto-night-owl-ritik650.streamlit.app) | `app.py`, `dashboard/` |
-| M6. CFO memo | Page 1 | | `report/1_cfo_memo.md` |
-| M7. AI judgment | Pages 9 and 10 | | `docs/AI_LOG.md` |
+| M5. Dashboard | | [All six pages](https://zippto-night-owl-ritik650.streamlit.app) | `app.py`, `dashboard/` |
+| M6. CFO memo | Page 1 | Memo and 12 answers | `report/1_cfo_memo.md` |
+| M7. AI judgment | Pages 9 and 10 | Memo and 12 answers | `docs/AI_LOG.md` |
 | Bonus: day orders, forecast, chat | Page 9 | Experiment, Decision, Ask the data | `pipeline/analysis.py`, `core/ask.py` |
 
 ## How it fits together

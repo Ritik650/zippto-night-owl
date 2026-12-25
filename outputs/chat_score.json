@@ -1,7 +1,14 @@
 {
  "groups": [
   {
-   "group": "The brief's 12 questions",
+   "group": "The 12 questions, word for word, both versions",
+   "asked": 24,
+   "right": 24,
+   "declined": 0,
+   "wrong": 0
+  },
+  {
+   "group": "The 12 questions, shortened",
    "asked": 12,
    "right": 12,
    "declined": 0,
