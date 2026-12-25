@@ -13,7 +13,7 @@ st.title('Ask the data')
 st.html('<p class="lead wide">Ask in plain words. Every answer shows its SQL and says how far to trust it.</p>')
 TRY = ['Which store loses the most per night order?', 'Night margin by week', 'On-time rate by hour', 'Did free delivery work?', 'Repeat rate at night by city', 'Refund rate, day vs night']
 # Inside a container the box sits here instead of pinned to the bottom, so the page doesn't scroll past the title
-typed = st.container().chat_input('For example: average order value at night in Mumbai', max_chars=200)
+typed = st.container().chat_input('For example: average order value at night in Mumbai', max_chars=500)
 pick = st.pills('Or try one', TRY, key='try', wrap=True)
 log = st.session_state.setdefault('chat', []); q = typed or (pick if pick != st.session_state.get('last_pick') else None); st.session_state.last_pick = pick
 if q: used = sum(x['label'].startswith('Written by AI') for _, x in log); log.append((q, ask.answer(q, reader().cursor(), ui.load('answers'), key if used < 10 else None, model)))

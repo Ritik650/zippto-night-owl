@@ -51,6 +51,10 @@ for p in sorted(Path('dashboard/pages').glob('*.py')):          # every page mus
 # the 12 answers and their queries must be on the live link, not only in the PDF
 t = AppTest.from_file(str(Path('dashboard/pages/report.py').resolve()), default_timeout=90).run(); words = ' '.join(x.value for x in t.markdown); same('screen', 'queries on the Memo and 12 answers page', len(t.code), 12)
 for x in L['memo_page']: same('screen', f'Memo and 12 answers page: {x}', 'present' if x in words else 'missing', 'present')
+# a question longer than the chat box allows can't be sent, and nothing says so
+if Path('core/ask.py').exists():
+    box = AppTest.from_file(str(Path('dashboard/pages/ask_the_data.py').resolve()), default_timeout=90).run().chat_input[0].proto.max_chars
+    same('chat', f'test questions too long for the {box}-character box', ', '.join(q for part in eval_chat.load('tests/chat_questions.json').values() for q, _ in part if box and len(q) > box) or 'none', 'none')
 # the Overview under awkward filters, then a new filter in the middle of a drill-down, which must start the drill-down again
 def overview(**state):
     t = AppTest.from_file(str(Path('dashboard/pages/overview.py').resolve()), default_timeout=90)
