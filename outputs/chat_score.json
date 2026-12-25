@@ -2,18 +2,38 @@
  "groups": [
   {
    "group": "The brief's 12 questions",
+   "asked": 12,
    "right": 12,
-   "asked": 12
+   "declined": 0,
+   "wrong": 0
   },
   {
    "group": "10 it can't answer",
+   "asked": 10,
    "right": 10,
-   "asked": 10
+   "declined": 0,
+   "wrong": 0
   },
   {
    "group": "10 more traps, written after the fix",
+   "asked": 10,
    "right": 10,
-   "asked": 10
+   "declined": 0,
+   "wrong": 0
+  },
+  {
+   "group": "40 ordinary questions",
+   "asked": 40,
+   "right": 36,
+   "declined": 4,
+   "wrong": 0
+  },
+  {
+   "group": "60 more, written before the fix",
+   "asked": 60,
+   "right": 45,
+   "declined": 15,
+   "wrong": 0
   }
  ],
  "misses": []

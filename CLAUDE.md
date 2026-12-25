@@ -78,3 +78,4 @@ Run everything from the repo root.
 - "Orders will move to the next store." No store has closed. Say that customers don't belong to a store and that distance leaves no trace, never that it is proven.
 - "The 2 AM rule is right 93% of the time." No store in Gurugram or Hyderabad ever reached the target. Quote 87% against 75%, for Bengaluru and Mumbai.
 - "The forecast is accurate." It was tested on two weeks.
+- "Stopping NIGHT15 saves ₹0.70 lakh." That is what the code cost. Nobody has tested how many orders would go with it.

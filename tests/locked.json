@@ -315,8 +315,7 @@
   "0.6501",
   "14.85%",
   "6.32 lakh",
-  "2.72 lakh"
- ],
+  "2.72 lakh", "₹0.70 lakh", "₹3.18 lakh", "none wrong"],
  "experiment": {
   "users_free": 21098,
   "users_control": 20902,
@@ -909,5 +908,6 @@
     "result_lakh": 1.36
    }
   }
- }
+ },
+ "night15": {"orders with the code": 5317, "share of night orders, %": 18.12, "discount given": 318079, "cost at 22%": 69977, "basket with the code": 472.33, "basket without it": 475.68, "share of orders it can lose, %": 20.45}
 }

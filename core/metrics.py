@@ -10,6 +10,9 @@ TEN, EIGHT = dict(zip(CITIES, (3, 3, 2, 2))), dict(zip(CITIES, (4, 4, 0, 0)))
 MOVE = .8
 SQL = {'orders': 'count(*)', 'gmv': 'sum(gmv)', 'net_gmv': 'sum(gmv-refund)', 'aov': 'avg(gmv)', 'cm_before_store': 'avg(cm_var)', 'cm': 'avg(cm_var-store_alloc)',
        'on_time': '100*avg((delivered<=promised)::int)', 'refund_rate': '100*sum(refund)/sum(gmv)'}
+# Measures only the chat needs. The totals can be divided: per order, per customer, per night
+MORE = {'cm_total': 'sum(cm_var-store_alloc)', 'rider': 'sum(rider_cost)', 'packaging': 'sum(packaging)', 'store_cost': 'sum(store_alloc)', 'discount': 'sum(discount)', 'refunds': 'sum(refund)', 'customers': 'count(distinct customer_id)', 'stores': 'count(distinct store_id)',
+        'late': '100*avg((delivered>promised)::int)', 'night_share': '100*avg(is_night::int)', 'median': 'median(gmv)', 'minutes': 'avg(delivered)', 'break_even': '2300/avg(cm_var)'}
 
 def connect(folder='data'):
     con = duckdb.connect()

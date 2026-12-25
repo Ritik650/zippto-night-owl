@@ -27,7 +27,7 @@ for i, (q, a) in enumerate(reversed(log[-8:])):
     if a['sql']:
         with st.expander('Show the SQL'): st.code(a['sql'], language='sql')
 
-s = ui.load('chat_score'); right, asked = (sum(g[k] for g in s['groups']) for k in ('right', 'asked')); st.subheader(f'How often is it right? {right} of {asked}')
-st.dataframe(pd.DataFrame([{'Test': g['group'], 'Right': f"{g['right']} of {g['asked']}"} for g in s['groups']]), hide_index=True, width='content')
-st.caption('A question it can’t answer counts as right only if it says so. On the first run it gave a number for 7 of the first 10 of those: “Revenue in Delhi” got the revenue of all four cities. It now says when it doesn’t know a word. Every answer comes from fixed rules and SQL, not from AI.')
-if s['misses']: st.markdown('**What it got wrong**'); st.dataframe(pd.DataFrame(s['misses']).rename(columns={'question': 'Question', 'expected': 'Expected', 'got': 'What it said'}), hide_index=True)
+s = ui.load('chat_score'); asked, right, declined, wrong = (sum(g[k] for g in s['groups']) for k in ('asked', 'right', 'declined', 'wrong')); st.subheader(f"How often is it right? {right} of {asked}, with {wrong or 'no'} wrong number{'' if wrong == 1 else 's'}")
+st.dataframe(pd.DataFrame([{'Test': g['group'], 'Asked': g['asked'], 'Right': g['right'], 'Declined': g['declined'], 'Wrong number': g['wrong']} for g in s['groups']]), hide_index=True, width='content')
+st.caption(f'Declined means the data could answer it, but the chat said it couldn’t. It did that {declined} times. The version before this one gave a wrong number for 51 of the 100 ordinary questions, because it skipped words it didn’t know. Now it gives a number only when it has used every word that could change it. Every answer comes from fixed rules and SQL, not from AI.')
+if s['misses']: st.markdown('**Where it gave a wrong number**'); st.dataframe(pd.DataFrame(s['misses']).rename(columns={'question': 'Question', 'expected': 'Expected', 'got': 'What it said'}), hide_index=True)

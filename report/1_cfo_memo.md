@@ -27,4 +27,4 @@ The table assumes 80% of orders move.
 
 ### The next 4 weeks
 
-Keep the trial stores only if they average about 37 paid orders per store a night. That needs about 74% of orders to move. **For Growth:** customers do come back, but no more than random ordering would give, and nights don’t lift day orders.
+Keep the trial stores only if they average about 37 paid orders per store a night. That needs about 74% of orders to move. Test the NIGHT15 code too: 18% of night orders used it, it cost ₹0.70 lakh, and their baskets were no bigger. **For Growth:** customers do come back, but no more than random ordering would give, and nights don’t lift day orders.

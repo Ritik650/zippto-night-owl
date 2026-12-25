@@ -20,4 +20,4 @@ The forecast treats the control group as steady and lets the free-delivery lift 
 
 ### Ask the data
 
-The dashboard has a chat that answers questions such as “Which store loses the most per night order?” It uses the same metric definitions as every other page and always shows its SQL. It can only read. It scored 32 of 32 on a test of the brief’s 12 questions and 20 that the data can’t answer, where the right reply is to say so. On its first run it had wrongly given a number for 7 of the first 10 of those 20.
+The dashboard has a chat that answers questions such as “Which store loses the most per night order?” It uses the same metric definitions as every other page and always shows its SQL. It can only read. Of 132 test questions it got 113 right, declined 19 and gave no wrong number. The 132 are the brief’s 12, 20 that the data can’t answer, and 100 ordinary ones written by a separate Claude session. An earlier version gave a wrong number for 51 of those 100. Now it gives a number only when it has used every word that could change it.

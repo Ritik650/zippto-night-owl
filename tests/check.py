@@ -39,6 +39,9 @@ if Path('core/ask.py').exists():
     from tests import eval_chat; same('chat', 'the score on the Ask page is current', eval_chat.score(db) == eval_chat.load('outputs/chat_score.json'), True)
 # 4. things that must hold for margins to add up
 same('integrity', 'store cost spread over orders', round(db.execute('select sum(store_alloc) from orders').fetchone()[0]), 2060800); same('integrity', 'store-nights with no orders', db.execute('select count(*) from store_nights where n=0').fetchone()[0], 0)
+# the discount code: what it cost, and how many of its orders a paying customer base could lose before stopping it costs money
+code = "coalesce(promo_code = 'NIGHT15', false)"; got = db.execute(f"select sum(({code})::int), 100*avg(({code})::int), sum(discount), .22*sum(discount), avg(gmv) filter ({code}), avg(gmv) filter (not {code}), 100*avg(.22*discount) filter ({code} and grp='control')/avg(cm_var+.22*discount) filter ({code} and grp='control') from orders where post and is_night").fetchone()
+for (name, want), x in zip(L['night15'].items(), got): same('NIGHT15', name, round(float(x), 2 if isinstance(want, float) else 0), want)
 # 5. what the page really shows
 logging.disable(logging.WARNING)
 from streamlit.testing.v1 import AppTest

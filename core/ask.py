@@ -1,27 +1,45 @@
 """Question in, answer out, always with the SQL and a label saying how far to trust it.
-1. One of the 12 checked questions -> the checked answer. 2. "metric by something, with filters" -> SQL built from metrics.py. 3. Anything else -> an LLM writes SQL, if a key is set."""
+A question is read in steps: which weeks, what to measure, per what, which orders, split by what. Each step uses up its own words.
+A word left over might change the number, so the chat names it and gives no number. If an LLM key is set, those questions go to the LLM instead and the answer is marked as unchecked."""
 import json, re, threading, urllib.request, duckdb
 from core import metrics as m
-METRICS = [('cm', r'margin|profit|\bloss|\blos(e|es|ing)\b|contribution|earn|make money', 'Margin per order', '₹{:,.2f}'), ('on_time', r'on.?time|\blate\b|delay|punctual', 'On-time rate', '{:.1f}%'), ('repeat_rate', r'repeat|come back|loyal|retention', 'Repeat rate', '{:.1f}%'), ('refund_rate', r'refund', 'Refund rate', '{:.2f}%'),
-           ('aov', r'\baov\b|average order|basket|order value', 'Average order value', '₹{:,.2f}'), ('net_gmv', r'net gmv', 'Net GMV', '₹{:,.0f}'), ('gmv', r'\bgmv\b|sales|revenue', 'GMV', '₹{:,.0f}'), ('orders', r'orders?\b|volume|demand|busy|busiest', 'Orders', '{:,.0f}')]
-DIMS = [('store_id', r'stores?\b', 'store'), ('wk', r'weeks?\b|weekly|trend|over time', 'week'), ('hr', r'\bhours?\b|hourly|what time', 'hour'), ('grp', r'\bgroups?\b|free delivery (vs|versus|or|and)|versus control|vs control|experiment', 'group'), ('city', r'\bcit(y|ies)\b|where', 'city'), ('band', r'time of day|\bbands?\b', 'hour band')]
-ND = ("if(is_night, 'Night', 'Day')", '', 'time')
-CHECKED = {'Q1': r'how many.*deliver|after clean', 'Q2': r'net gmv', 'Q3': r'(share|percent|proportion|%).*night|night.*(share|percent)', 'Q4': r'aov|average order value', 'Q5': r'on.?time', 'Q6': r'(margin|profit|los).*(night|day|order)', 'Q7': r'(which|what|worst).*city.*(margin|los|negative|worst)|worst city', 'Q8': r'repeat', 'Q9': r'refund', 'Q10': r'duplicate', 'Q11': r'\butc\b', 'Q12': r'lift|per (assigned )?(user|customer)|free delivery (work|help|increase)'}
 
-# Words the chat may meet without them changing the answer. Anything else is a word it doesn't know, and it must say so
-FILLER = set('''a about across all am an and any are as at average be been best between biggest both brief but by came can change changed cleaning cleaned come compare compared count customer customers daily day days daytime deliver delivered
- deliveries delivery did differ difference do does during each either evening every fall fallen far fee fees fell few find for from get gets give go goes going good group had has have help here high higher highest how i if in increase increased is it its just
- kept know last late launch launched least less level like list look low lower lowest make makes many me mean median more most much my name negative net new night nights number numbers of off on one only or order orders our out over paid pay per percent percentage
- period place placed please positive put rank ranked rate raw really removed rise rose rows row see share should show since size so some split stamped store stores system tell than that the their them then there these they this those time times to today total true under up us user
- users vary versus via vs was we well were what when where which while who whole why with within without work worked works worse worst year you zippto'''.split())
+# 1. What to measure: words, name, SQL, unit, kind. 'rate' is finished, 'sum' is a total, 'each' is per order unless the question says "total", 'count' can't be divided. The first match wins
+MONEY = r'(?:net )?(?:profits?|loss|losses)|loses?|losing|lost|earns?|earned|makes?|money'
+MEASURES = [(r'repeat rate|(?:share|percent) of (?:night )?customers (?:who |that )?(?:reordered|ordered again|came back|come back|returned)', 'Repeat rate', 'repeat', '%.1f', 'rate'),
+    (r'refund rate(?: as an? (?:share|percent) of gmv)?|(?:share|percent) of gmv (?:was |is |gets? |got )?refunded', 'Refund rate', m.SQL['refund_rate'], '%.2f', 'rate'),
+    (r'night share(?: of orders)?', 'Share of orders at night', m.MORE['night_share'], '%.2f', 'rate'), (r'late (?:delivery |orders? )?(?:rate|share|percent)', 'Late rate', m.MORE['late'], '%.2f', 'rate'),
+    (r'on time(?: delivery| orders?)?(?: rate| share| percent)|on time|punctuality', 'On-time rate', m.SQL['on_time'], '%.1f', 'rate'), (r'median (?:order value|basket(?: size| value)?|gmv)', 'Median order value', m.MORE['median'], '₹.2f', 'rate'),
+    (r'aov|(?:order|basket|ticket) (?:value|size|amount)|basket', 'Average order value', m.SQL['aov'], '₹.2f', 'rate'), (r'how long|delivery (?:time|minutes)', 'Average delivery time in minutes', m.MORE['minutes'], '.1f', 'rate'),
+    (r'break ?even', 'Orders a store needs each night to break even', m.MORE['break_even'], '.1f', 'rate'), (r'(?:contribution |profit )?margins?|contribution|profitable', 'Margin', m.MORE['cm_total'], '₹', 'each'), (MONEY, 'Margin', m.MORE['cm_total'], '₹', 'sum'),
+    (r'rider costs?', 'Rider cost', m.MORE['rider'], '₹', 'each'), (r'packaging(?: costs?)?', 'Packaging', m.MORE['packaging'], '₹', 'each'), (r'store costs?', 'Store cost', m.MORE['store_cost'], '₹', 'each'), (r'discounts?', 'Discount', m.MORE['discount'], '₹', 'each'),
+    (r'refunds?(?: amounts?| value)?', 'Refunds', m.MORE['refunds'], '₹', 'sum'), (r'net gmv', 'Net GMV', m.SQL['net_gmv'], '₹', 'sum'), (r'gmv|sales|revenue', 'GMV', m.SQL['gmv'], '₹', 'sum'),
+    (r'(?:how many|number of) (?:night )?(?:customers|buyers|people)', 'Customers who ordered', m.MORE['customers'], 'n', 'count'), (r'(?:how many|number of) (?:night )?stores', 'Stores with orders', m.MORE['stores'], 'n', 'count'),
+    (r'orders?|volume|demand|busy|busiest|quietest', 'Orders', m.SQL['orders'], 'n', 'sum'), (r'customers|buyers', 'Customers who ordered', m.MORE['customers'], 'n', 'count')]
+
+# 2. True or false for each order. "How many orders were late" counts them, "what share of orders were late" divides
+NIGHT, DAY = r'(?:between |from )?(?:midnight|12 ?am) (?:to|and) (?:4|four) ?am|night ?time|nights?|overnight', r'day ?time|days?'
+GROUP = {'free_delivery': r'(?:had |with |got )?free delivery(?: group| arm| customers?| users?)?', 'control': r'(?:control|paying)(?: group| arm| customers?| users?)?'}
+FACTS = [(r'(?<!how )late|delayed', 'that came late', 'delivered>promised'), (r'on time', 'that came on time', 'delivered<=promised'), (r'refunded', 'that were refunded', 'refund>0'),
+    (r'(?:used|had|with|using) (?:an? )?(?:promo codes?|promos?|coupons?|discounts?)', 'with a promo code', "coalesce(promo_code, '')<>''")]
+PLACES = [(GROUP['free_delivery'], 'from the free-delivery group', "grp='free_delivery'"), (GROUP['control'], 'from the control group', "grp='control'"), (NIGHT, 'at night', 'is_night'), (DAY, 'in the day', 'not is_night')]+[(c.lower(), f'from {c}', f"city='{c}'") for c in m.CITIES]
+
+# 3. Per what, and split by what
+PER = [('store per night', r'(?:per|each|every|a) stores? (?:per|each|every|a) night', 'count(distinct store_id||dt)'), ('order', rf'(?:per|each|every|an?) (?:(?:{NIGHT}|{DAY}) )?orders?', 'count(*)'),
+    ('customer', r'(?:per|each|every|a) (?:night )?(?:customer|buyer|user)', 'count(distinct customer_id)'), ('night', r'(?:per|each|every|a) night', 'count(distinct dt)'), ('day', r'(?:per|each|every|a) day', 'count(distinct dt)')]
+SPLIT = [('day of the week', r'days? of the week', 'dayname(dt)'), ('part of the week', r'(?:weekdays?|weekends?)(?: nights?)? (?:and|vs|versus|or|to|than|with) (?:weekdays?|weekends?)', "if(isodow(dt)>5, 'Weekend', 'Weekday')"),
+    ('store', r'stores?', 'store_id'), ('week', r'weeks?|weekly|trend|over time', 'wk'), ('hour band', r'time of day|(?:hour )?bands?', 'band'), ('hour', r'hours?|hourly|what time', 'hr'), ('group', r'(?:test |experiment )?(?:groups?|arms?)', 'grp'), ('city', r'city|cities|where', 'city')]
+
+# 4. The checked answers with words of their own: what must be there, and what else may be. SAME finds the others once a question is read
+CHECKED = {'Q1': (r'after cleaning', r'how many|orders?'), 'Q10': (r'duplicates?', r'how many|orders?|rows?|removed'), 'Q11': (r'utc', r'how many|raw|orders?|rows?|stamped'),
+    'Q12': (r'free delivery(?: experiment| test| offer)? (?:work|help|increase)|free delivery (?:customers?|users?) order more|per assigned (?:user|customer)|lift', r'how many|how much|orders?|night|lift|free delivery')}
+SAME = {('Share of orders at night', None, ()): 'Q3', ('Repeat rate', None, ('night',)): 'Q8', ('Net GMV', 'city', ()): 'Q2', ('Average order value', 'time', ()): 'Q4', ('On-time rate', 'time', ()): 'Q5', ('Margin per order', 'time', ()): 'Q6'}
+
+# 5. Words that never change the number. Words that compare are fine only when the answer shows what is compared
+PLAIN = set('a all also am an and any are arrived as at be been by came come comes could data delivered delivery did do does during for from get gets give given got had has have how i in is it its just list made me my of on only or ordered our place placed please s show since take takes tell that the their them then there these they those to us was we were what which with would you your zippto'.split())
+COMPARE = r'compared?|difference|differ|between|among|across|each|every|versus|vs|than|most|least|more|less|fewer|fewest|highest|lowest|higher|lower|best|worst|better|worse|biggest|smallest|negative|positive|ranked|changed?|drop|dropped|fall|fell|rise|rose|grow|grew|increased?|decreased?'
 AHEAD = r'\b(next|will|tomorrow|future|predict\w*|forecast\w*|expect\w*|going to be)\b'
-
-def unknown(q):
-    """Words the chat has no meaning for, and whether one is a name, a date or a number. Skipping one of those would change the answer."""
-    known = [r'weeks? \d+(\s*(to|-|–)\s*\d+)?']+[x[1] for x in METRICS+DIMS]+list(CHECKED.values())[8:]+[r'(12|4) ?am|midnight|free.?delivery|control|before|overall|assigned|all 16|16 weeks|₹?25\b|bangalore|bombay|gurgaon|\bhyd\b|'+'|'.join(m.CITIES)]
-    left = re.sub('|'.join(f'(?:{k})' for k in known), ' ', q, flags=re.I); first = re.match(r'\W*(\w+)', q)
-    words = [w for w in re.findall(r'[^\W_]+', left) if w.lower() not in FILLER and len(w) > 1 or w.isdigit()]
-    return words, any(re.search(r'\d', w) or w[0].isupper() and not (first and w == first[1]) for w in words)
+ELSEWHERE = [(r'cancel\w*|test orders?|missing', 'The Data quality page covers that.'), (r'conver\w*|significan\w*|confidence|novelty|frequency|experiment|worth', 'The Experiment page covers that.'), (r'clos(?:e|es|ed|ing)|save|should|plan|trial|recommend\w*', 'The Decision page covers that.')]
 
 def run_safe(con, sql, seconds=10):
     """Read-only by construction: one SELECT, no file or network access (switched off on this connection), 200 rows, 10 seconds."""
@@ -31,30 +49,86 @@ def run_safe(con, sql, seconds=10):
     try: return con.execute(f"select * from ({sql.strip().rstrip(';')}) limit 200").df()
     finally: t.cancel()
 
-def parse(q):
-    """Metric, breakdown and filters found in the question, or None if there is no metric."""
-    q = q.lower(); hit = next((x for x in METRICS if re.search(x[1], q)), None)
-    if not hit: return None
-    f, said = {}, []; cities = [c for c in m.CITIES if c.lower() in q or {'Bengaluru': 'bangalore', 'Mumbai': 'bombay', 'Gurugram': 'gurgaon', 'Hyderabad': 'hyd '}[c] in q+' ']
-    if cities: f['cities'] = cities; said.append(' and '.join(cities))
-    w = re.search(r'weeks? (\d+)(?:\s*(?:to|-|–)\s*(\d+))?', q); f['weeks'] = (int(w[1]), int(w[2] or w[1])) if w else (1, 8) if 'before' in q else (1, 16) if 'all 16' in q or 'overall' in q else (9, 16)
-    if re.search(r'control group|\bcontrol\b(?! *(vs|versus|and|or))', q) and 'free' not in q: f['group'] = 'Control'; said.append('control group')
-    elif re.search(r'free.?delivery', q) and not re.search(r'control|vs|versus', q): f['group'] = 'Free delivery'; said.append('free-delivery group')
-    ok = lambda d: not (d[0] == 'wk' and w) and not (d[0] == 'city' and len(cities) == 1) and not (d[0] == 'grp' and 'group' in f)
-    dim = next((d for d in DIMS if ok(d) and re.search(rf'(by|per|each|which|what|across) (the )?({d[1]})', q)), None) or next((d for d in DIMS if ok(d) and re.search(d[1], q)), None) or (next(d for d in DIMS if d[0] == 'city') if len(cities) > 1 else None)
-    night, day = re.search(r'night|midnight|4 ?am', q), re.search(r'\bday\b|daytime', q)
-    if night and day and not dim: dim = ND
-    elif night and not day: f['bands'] = m.BANDS[:1]; said.append('night')
-    elif day and not night: f['bands'] = m.BANDS[1:]; said.append('day')
-    said.append('since launch' if f['weeks'] == (9, 16) else 'before launch' if f['weeks'] == (1, 8) else 'all 16 weeks' if f['weeks'] == (1, 16) else 'week '+' to '.join(map(str, sorted(set(f['weeks'])))))
-    return hit, dim, f, said
+class Words:
+    """The question in plain lower-case words. take() finds a phrase and uses up its words, so what remains is what nobody understood."""
+    def __init__(self, q):
+        q = re.sub(r'(\d)\s*[-–]\s*(\d)', r'\1 to \2', q.lower().replace('%', ' percent '))
+        for old, new in (('bangalore|blr', 'bengaluru'), ('bombay', 'mumbai'), ('gurgaon', 'gurugram'), ('hyd', 'hyderabad'), ('avg|mean', 'average'), ('proportion|fraction|percentage', 'percent'), ('deliveries', 'orders'), ('orders (?:did|do) we make', 'orders did we get')): q = re.sub(rf'\b(?:{old})\b', new, q)
+        self.s = ' '.join(re.findall(r'[^\W_]+|₹', q))
+    def has(self, phrase): return re.search(rf'(?<!\w)(?:{phrase})(?!\w)', self.s)
+    def take(self, phrase, once=False):
+        first = hit = self.has(phrase)
+        while hit: self.s = f'{self.s[:hit.start()]}|{self.s[hit.end():]}'; hit = None if once else self.has(phrase)
+        return first
+    def left(self): return [w for w in re.findall(r'[^\W_]+|₹', self.s) if w not in PLAIN]
 
-def build(hit, dim, f):
-    w, p = m.where(**f)
-    for v in p: w = w.replace('?', f"'{v}'" if isinstance(v, str) else str(v), 1)       # every value comes from a fixed list, never from the question
-    d = dim[0] if dim else "'all'"
-    if hit[0] == 'repeat_rate': return f"select k, 100*avg((n>=2)::int) as repeat_rate\nfrom (select {d} k, customer_id, count(*) n from orders where {w} group by 1, 2)\ngroup by 1 order by 1"
-    return f"select {d} k, {m.SQL[hit[0]]} as {hit[0]}\nfrom orders\nwhere {w}\ngroup by 1 order by 1"
+def parse(q):
+    """What a question asks for, words that say which orders were used, and the words left over. None if there is nothing here the chat can measure."""
+    x = Words(q); f, said = {}, []
+    w = x.take(r'weeks? (\d+)(?: to (?:week )?(\d+))?', once=True)
+    f['weeks'] = (int(w[1]), int(w[2] or w[1])) if w else (16, 16) if x.take('last week') else (1, 8) if x.take('before(?: the)? launch') else (1, 16) if x.take('(?:across |over )?(?:all |the )*16 weeks|overall') else (9, 16)
+    if f['weeks'] == (9, 16): x.take('(?:since|after)(?: the)? launch')
+
+    # What to measure. In "what share of night orders were late" the fact comes after the noun, and the words before the noun are filters
+    hit = next((v for v in MEASURES[:3] if x.take(v[0])), None); share = None if hit else re.match(r'(.*)\b(?:share|percent) of (.*?)\b(orders|gmv)\b(.*)', x.s)
+    if share:
+        tail = Words(share[4]); fact = next((v for v in (FACTS if share[3] == 'orders' else [])+PLACES if tail.take(v[0])), None); x.s = f'{share[1]}|{share[2]}|{tail.s}'
+        if not fact or fact in PLACES and any(tail.has(v[0]) for v in PLACES): return None             # two places after the noun can be read two ways
+        hit = ('', f"Share of {'GMV from orders' if share[3] == 'gmv' else 'orders'} {fact[1]}", f'100*sum(gmv*({fact[2]})::int)/sum(gmv)' if share[3] == 'gmv' else f'100*avg(({fact[2]})::int)', '%.2f', 'rate')
+    night = bool(x.has(NIGHT)); per = day = None
+    for p in PER:
+        if t := x.take(p[1]): per, day = p, p[0] == 'order' and 'day' in t[0]; break
+    if not hit and x.has('orders?') and not x.has('rate') and (fact := next((v for v in FACTS if x.take(v[0])), None)): x.take('orders?'); hit = ('', f'Orders {fact[1]}', f'count(*) filter ({fact[2]})', 'n', 'sum')
+    hit = hit or next((v for v in MEASURES[3:] if x.take(v[0])), None)
+    if not hit: return None
+    _, name, sql, unit, kind = hit; even = 'break even' in name
+
+    # Words that belong to one measure and no other
+    if name == 'Margin': x.take(MONEY); kind = 'sum' if x.take('in lakhs?|lakhs?') else kind
+    if unit == 'n' or even: x.take('how many|number of|count')
+    if name != 'Orders': x.take('orders?')
+    if name == 'Repeat rate': x.take('customers?')
+    if name == 'Stores with orders': x.take('open')
+    if even: x.take('(?:a |per |each )?stores?|needs?|needed'); per = None
+    if even or name == 'Store cost': night = True
+
+    # Per what
+    if not per and kind in ('sum', 'each') and x.has('average'): per = next(((n, w, f'count(distinct {c})') for n, w, c in SPLIT if n in ('store', 'week', 'city') and x.take(f'(?:per|a) {n}')), None)
+    much = kind == 'each' and not per and (x.has('how much') and x.has('did|do|does') or x.has('per (?:store|week|hour|city|group)'))       # "how much discount did we give" asks for a total
+    total = kind != 'rate' and bool(x.take('(?:in )?total|altogether|combined')) or bool(much)
+    if per and (kind == 'count' or kind == 'rate' and not (per[0] == 'order' and name.startswith('Average'))): return None
+    if kind == 'each' and not per and not total: per = PER[1]
+    if per and kind != 'rate': name, sql = f'{name} per {per[0]}', f'{sql}::double/{per[2]}'
+    if per or kind == 'rate': x.take('average')
+    if unit == '₹': x.take('how much')
+
+    # Which orders, and split by what. Only one split at a time
+    by = next((v for v in SPLIT[:2] if x.take(v[1])), None); cities = [c for c in m.CITIES if x.take(c.lower())]; groups = [g for g, w in GROUP.items() if x.take(w)]
+    x.take(NIGHT); day = bool(x.take(DAY)) or day; night = night or bool(groups) and not day              # the experiment only changed night orders
+    top = x.take(r'(?:top|best|worst|bottom) ([1-9]\d?)'); by = by or next((v for v in SPLIT[2:] if x.take(f'(?:per )?(?:{v[1]})')), None) or (SPLIT[-1] if len(cities) > 1 and not total else SPLIT[-2] if len(groups) > 1 else ('time', '', "if(is_night, 'Night', 'Day')") if night and day else None)
+    if by == SPLIT[-1] and len(cities) == 1: by = None
+    if len(groups) > 1 and by != SPLIT[-2] or night and day and by[0] != 'time' or top and not by: return None
+    if by: x.take(COMPARE)
+    if cities: f['cities'] = cities; said.append(' and '.join(cities))
+    if len(groups) == 1: f['group'], text = {'free_delivery': ('Free delivery', 'free-delivery group'), 'control': ('Control', 'control group')}[groups[0]]; said.append(text)
+    if night != bool(day): f['bands'] = m.BANDS[:1] if night else m.BANDS[1:]; said += [] if per and per[0].endswith('night') or even else ['night' if night else 'day']
+    ref = SAME.get((name, by and by[0], tuple(said))) if f['weeks'] == (9, 16) and not top else None; a, b = f['weeks']
+    said.append({(9, 16): 'since launch', (1, 8): 'before launch', (1, 16): 'all 16 weeks'}.get((a, b), f'week {a}' if a == b else f'weeks {a} to {b}'))
+    return dict(name=name, sql=sql, unit=unit, whole=kind != 'rate' and not per, by=by, f=f, said=', '.join(said), left=x.left(), ref=ref, top=top and (int(top[1]), top[0].split()[0]))
+
+def build(p):
+    w, values = m.where(**p['f'])
+    for v in values: w = w.replace('?', f"'{v}'" if isinstance(v, str) else str(v), 1)       # every value comes from a fixed list, never from the question
+    k = p['by'][2] if p['by'] else "'all'"
+    if p['sql'] == 'repeat': return f"select k, 100*avg((n>=2)::int) as value\nfrom (select {k} k, customer_id, count(*) n from orders where {w} group by 1, 2)\ngroup by 1 order by 1"
+    return f"select {k} k, {p['sql']} as value\nfrom orders\nwhere {w}\ngroup by 1 order by 1"
+
+def show(v, p):
+    """A number as text. A total margin reads better in lakh."""
+    sign, v, u = '−' if v < 0 else '', abs(v), p['unit']
+    if p['name'] == 'Margin': return f'{sign}₹{v/1e5:,.2f} lakh'
+    if u in ('n', '₹'): return f"{sign}{u.strip('n')}{v:,.{0 if p['whole'] else 2}f}"
+    return f"{sign}{'₹' if '₹' in u else ''}{v:,{u.strip('₹%')}}{'%' if '%' in u else ''}"
 
 def llm(q, key, model, schema):
     prompt = f"""Write one DuckDB SELECT that answers the question. Reply with SQL only.\nTable orders, one row per delivered order: {schema}\nDefinitions: night means is_night. Since launch means post. {json.dumps(m.SQL)}\nRepeat rate: customers with 2 or more orders / customers with at least 1.\nQuestion: {q}"""
@@ -62,26 +136,30 @@ def llm(q, key, model, schema):
     return re.sub(r'^```\w*|```$', '', json.load(urllib.request.urlopen(r, timeout=20))['candidates'][0]['content']['parts'][0]['text'].strip(), flags=re.M).strip()
 
 def answer(q, con, saved, key=None, model=None):
-    """Refuse when a word it doesn't know is a name, a date or a number, or the question is about the future. Otherwise answer, and say which words were skipped."""
-    words, matters = unknown(q); a = reply(q, con, saved, key, model); no = lambda t: dict(label='Not answered', text=t, rows=[], sql=None)
-    if a['label'] in ('Not answered', 'No data') or a['label'].startswith('Written by AI'): return a
-    if re.search(AHEAD, q.lower()): return no('This chat only knows the 16 weeks in the data. The forecast is on the Decision page.')
-    if matters: return no(f"I don’t know what “{' '.join(words)}” means here, so I won’t guess. I can filter by city (Bengaluru, Mumbai, Gurugram, Hyderabad), week 1 to 16, day or night, and experiment group.")
-    return a | dict(text=f"{a['text']} I skipped “{' '.join(words)}”, which I don’t know.") if words else a
-
-def reply(q, con, saved, key, model):
+    no = lambda t: dict(label='Not answered', text=t, rows=[], sql=None)
+    def checked(ref): s = next(a for a in saved if a['q'] == ref); return dict(label='Checked answer', text=f"{s['title']}.", rows=s['rows'], sql=s['sql'], ref=ref)
     # Only a command is refused: "did orders drop?" is a question
-    if re.match(r'\W*(please |can you |could you )*(drop|delete|insert|update|alter|create|truncate|attach|copy|set|change|remove)\b', q.lower()): return dict(label='Not answered', text='This chat can only read the data, not change it.', rows=[], sql=None)
-    p = parse(q); narrow = p and (p[1] or p[2].get('cities') or p[2].get('group') or p[2]['weeks'] != (9, 16)); c = next((k for k, r in CHECKED.items() if re.search(r, q.lower())), None)
-    if c and (not narrow or c in ('Q2', 'Q7', 'Q10', 'Q11', 'Q12') and not (p and (p[2].get('cities') or p[2]['weeks'] != (9, 16) or p[1] and p[1][0] != 'city' and c != 'Q12'))) and not ('day' not in q.lower() and 'night' not in q.lower() and c in ('Q6',)):
-        s = next(x for x in saved if x['q'] == c); return dict(label='Checked answer', text=f"{s['title']}.", rows=s['rows'], sql=s['sql'], ref=c)
-    if p:
-        hit, dim, f, said = p; d = run_safe(con, build(hit, dim, f)); show = lambda v: ('−' if v < 0 else '')+hit[3].format(abs(v)); scope = ', '.join(said); val = d.columns[-1]
-        if not len(d) or d[val].isna().all(): return dict(label='No data', text=f'No orders match that ({scope}). Nights only exist from week 9.', rows=[], sql=build(hit, dim, f))
-        nm = lambda v: {'free_delivery': 'Free delivery', 'control': 'Control'}.get(v, f'Week {v}' if dim[0] == 'wk' else f'{int(v):02d}:00' if dim[0] == 'hr' else str(v))
-        if not dim: return dict(label='Built from the metric definitions', text=f'{hit[2]}, {scope}: **{show(d[val][0])}**.', rows=[], sql=build(hit, dim, f))
-        s = d.sort_values(val); return dict(label='Built from the metric definitions', text=f'{hit[2]} by {dim[2]}, {scope}. '+' '.join([f'Lowest: **{nm(s.k.iloc[0])}** ({show(s[val].iloc[0])}).', f'Highest: **{nm(s.k.iloc[-1])}** ({show(s[val].iloc[-1])}).'][::1 if re.search(r'los|worst|lowest|least|slow|fewest', q.lower()) else -1]), rows=[{dim[2].capitalize(): nm(a), hit[2]: show(b)} for a, b in zip(d.k, d[val])], chart=(d.k.map(nm).tolist(), d[val].tolist(), hit[2]), sql=build(hit, dim, f))
+    if re.match(r'\W*(please |can you |could you )*(drop|delete|insert|update|alter|create|truncate|attach|copy|set|change|remove)\b', q.lower()): return no('This chat can only read the data, not change it.')
+    if re.search(AHEAD, q.lower()): return no('This chat only knows the 16 weeks in the data. The forecast is on the Decision page.')
+    for ref, (must, may) in CHECKED.items():
+        x = Words(q)
+        if x.take(must) and (x.take(may) or True) and not x.left(): return checked(ref)
+    p = parse(q)
+    if p and not p['left']:
+        if p['ref']: return checked(p['ref'])
+        sql = build(p); d = run_safe(con, sql); a = dict(label='Built from the metric definitions', rows=[], sql=sql)
+        if not len(d) or d.value.isna().all(): return a | dict(label='No data', text=f"No orders match that ({p['said']}). Nights only exist from week 9.")
+        shared = ' Both groups share each store’s cost, so this isn’t what nights would earn if everyone paid. The Decision page works that out.' if p['name'].startswith('Margin') and ('group' in p['f'] or p['by'] and p['by'][0] == 'group') else ''
+        if not p['by']: return a | dict(text=f"{p['name']}, {p['said']}: **{show(d.value[0], p)}**.{shared}")
+        by, low = p['by'][0], bool(re.search(r'los|worst|lowest|least|fewest|bottom', q.lower()))
+        if p['top']: d = d.sort_values('value', ascending=low).head(p['top'][0]).reset_index(drop=True)
+        d['k'] = [{'free_delivery': 'Free delivery', 'control': 'Control'}.get(k, f'Week {k}' if by == 'week' else f'{int(k):02d}:00' if by == 'hour' else str(k)) for k in d.k]
+        end = lambda v: ' and '.join(f'**{k}**' for k in d.k[d.value == v])+f' ({show(v, p)})'          # both names if two are level
+        text = f"{'Lowest' if low else 'Highest'} {len(d)}: "+', '.join(end(v) for v in d.value.unique()) if p['top'] else '. '.join([f'Lowest: {end(d.value.min())}', f'Highest: {end(d.value.max())}'][::1 if low else -1])
+        return a | dict(text=f"{p['name']} by {by}, {p['said']}. {text}.{shared}", rows=[{by.capitalize(): k, p['name']: show(v, p)} for k, v in zip(d.k, d.value)], chart=(d.k.tolist(), d.value.tolist(), p['name']))
     if key and model:
         try: sql = llm(q, key, model, ', '.join(f'{a} {b}' for a, b, *_ in con.execute('describe orders').fetchall())); return dict(label='Written by AI, not checked', text='Read the SQL before you rely on this.', rows=run_safe(con, sql).to_dict('records'), sql=sql)
         except Exception: pass
-    return dict(label='Not answered', text='I can answer questions about orders, GMV, average order value, margin, repeat rate, on-time and refunds, by city, store, week, hour or experiment group. Try “Which store loses the most per night order?”', rows=[], sql=None)
+    page = next((t for w, t in ELSEWHERE if Words(q).has(w)), '')
+    if p: return no(f"I can’t use “{' '.join(p['left'])}” in this question, so I won’t guess a number. {page or 'I can filter by city, week 1 to 16, day or night, and experiment group, and split by one thing at a time.'}")
+    return no(page and f'I can’t answer that here. {page}' or 'I can answer questions about orders, customers, GMV, order value, margin, repeat rate, late orders and refunds, by city, store, week, hour or experiment group. Try “Which store loses the most per night order?”')

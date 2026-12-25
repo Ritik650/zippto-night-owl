@@ -75,6 +75,12 @@ Ten stores need 29% of orders to move to break even, and 74% to beat six. So the
 - **Distance leaves no trace.** If some stores were nearer to a customer, deliveries from the same store would take more similar times. They don’t. The test does notice a planted gap of half a minute.
 - **Busy stores aren’t slower.** 79.7% of orders arrived on time in the quietest fifth of store-hours, and 81.1% in the busiest.
 
+### The NIGHT15 code
+
+Nearly one night order in five (18%) used the discount code NIGHT15, worth about ₹60 each time. Those baskets were no bigger: ₹472 against ₹476 without it. In 8 weeks the code cost ₹0.70 lakh as the brief costs discounts, and ₹3.18 lakh if Zippto pays all of it.
+
+Nobody has tested it, so I don’t count any saving in the plan. The test is cheap: switch the code off for a random half of night customers. With everyone paying ₹25, stopping pays unless more than about 1 in 5 of those orders are lost.
+
 ### Does the answer survive harsher costing?
 
 <!-- chart:stress -->

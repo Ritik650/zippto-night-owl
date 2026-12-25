@@ -21,7 +21,7 @@ It is good at the sums. I gave three fresh Claude sessions only the raw files an
 | Kept all four Mumbai stores in its plan. | Working out the plan with one store fewer. | The plan keeps three. |
 | Compared the plan with refunds written off against today without them. The gain read ₹4.59 lakh instead of ₹8.38 lakh. | Testing the page’s links. | Both sides use the same costing. |
 | Wrote a check that passed while a dashboard page was broken, because it only opened the first page. | The page failed to load in a browser. | The check opens every page. |
-| Built a chat that answered “Revenue in Delhi” with the revenue of all four cities. | Asking it 10 questions the data can’t answer. It gave a number for 7. | It refuses when it doesn’t know a name, date or number, and got 10 of 10 on new traps. |
+| Built a chat, tested it on questions it chose itself, and scored 32 of 32. | A separate Claude session asked 100 ordinary questions. The chat gave a wrong number for 51. “How many customers placed night orders?” got the number of orders. | It gives a number only when it has used every word that could change it: 81 right, 19 declined, none wrong. |
 
 The full list, with dates, is in `docs/AI_LOG.md`.
 
