@@ -1,0 +1,20 @@
+{
+ "groups": [
+  {
+   "group": "The brief's 12 questions",
+   "right": 12,
+   "asked": 12
+  },
+  {
+   "group": "10 it can't answer",
+   "right": 10,
+   "asked": 10
+  },
+  {
+   "group": "10 more traps, written after the fix",
+   "right": 10,
+   "asked": 10
+  }
+ ],
+ "misses": []
+}

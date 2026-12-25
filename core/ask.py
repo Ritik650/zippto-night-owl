@@ -8,6 +8,21 @@ DIMS = [('store_id', r'stores?\b', 'store'), ('wk', r'weeks?\b|weekly|trend|over
 ND = ("if(is_night, 'Night', 'Day')", '', 'time')
 CHECKED = {'Q1': r'how many.*deliver|after clean', 'Q2': r'net gmv', 'Q3': r'(share|percent|proportion|%).*night|night.*(share|percent)', 'Q4': r'aov|average order value', 'Q5': r'on.?time', 'Q6': r'(margin|profit|los).*(night|day|order)', 'Q7': r'(which|what|worst).*city.*(margin|los|negative|worst)|worst city', 'Q8': r'repeat', 'Q9': r'refund', 'Q10': r'duplicate', 'Q11': r'\butc\b', 'Q12': r'lift|per (assigned )?(user|customer)|free delivery (work|help|increase)'}
 
+# Words the chat may meet without them changing the answer. Anything else is a word it doesn't know, and it must say so
+FILLER = set('''a about across all am an and any are as at average be been best between biggest both brief but by came can change changed cleaning cleaned come compare compared count customer customers daily day days daytime deliver delivered
+ deliveries delivery did differ difference do does during each either evening every fall fallen far fee fees fell few find for from get gets give go goes going good group had has have help here high higher highest how i if in increase increased is it its just
+ kept know last late launch launched least less level like list look low lower lowest make makes many me mean median more most much my name negative net new night nights number numbers of off on one only or order orders our out over paid pay per percent percentage
+ period place placed please positive put rank ranked rate raw really removed rise rose rows row see share should show since size so some split stamped store stores system tell than that the their them then there these they this those time times to today total true under up us user
+ users vary versus via vs was we well were what when where which while who whole why with within without work worked works worse worst year you zippto'''.split())
+AHEAD = r'\b(next|will|tomorrow|future|predict\w*|forecast\w*|expect\w*|going to be)\b'
+
+def unknown(q):
+    """Words the chat has no meaning for, and whether one is a name, a date or a number. Skipping one of those would change the answer."""
+    known = [r'weeks? \d+(\s*(to|-|–)\s*\d+)?']+[x[1] for x in METRICS+DIMS]+list(CHECKED.values())[8:]+[r'(12|4) ?am|midnight|free.?delivery|control|before|overall|assigned|all 16|16 weeks|₹?25\b|bangalore|bombay|gurgaon|\bhyd\b|'+'|'.join(m.CITIES)]
+    left = re.sub('|'.join(f'(?:{k})' for k in known), ' ', q, flags=re.I); first = re.match(r'\W*(\w+)', q)
+    words = [w for w in re.findall(r'[^\W_]+', left) if w.lower() not in FILLER and len(w) > 1 or w.isdigit()]
+    return words, any(re.search(r'\d', w) or w[0].isupper() and not (first and w == first[1]) for w in words)
+
 def run_safe(con, sql, seconds=10):
     """Read-only by construction: one SELECT, no file or network access (switched off on this connection), 200 rows, 10 seconds."""
     s = duckdb.extract_statements(sql)
@@ -47,8 +62,16 @@ def llm(q, key, model, schema):
     return re.sub(r'^```\w*|```$', '', json.load(urllib.request.urlopen(r, timeout=20))['candidates'][0]['content']['parts'][0]['text'].strip(), flags=re.M).strip()
 
 def answer(q, con, saved, key=None, model=None):
+    """Refuse when a word it doesn't know is a name, a date or a number, or the question is about the future. Otherwise answer, and say which words were skipped."""
+    words, matters = unknown(q); a = reply(q, con, saved, key, model); no = lambda t: dict(label='Not answered', text=t, rows=[], sql=None)
+    if a['label'] in ('Not answered', 'No data') or a['label'].startswith('Written by AI'): return a
+    if re.search(AHEAD, q.lower()): return no('This chat only knows the 16 weeks in the data. The forecast is on the Decision page.')
+    if matters: return no(f"I don’t know what “{' '.join(words)}” means here, so I won’t guess. I can filter by city (Bengaluru, Mumbai, Gurugram, Hyderabad), week 1 to 16, day or night, and experiment group.")
+    return a | dict(text=f"{a['text']} I skipped “{' '.join(words)}”, which I don’t know.") if words else a
+
+def reply(q, con, saved, key, model):
     # Only a command is refused: "did orders drop?" is a question
-    if re.match(r'\W*(please |can you |could you )*(drop|delete|insert|update|alter|create|truncate|attach|copy)\b', q.lower()): return dict(label='Not answered', text='This chat can only read the data, not change it.', rows=[], sql=None)
+    if re.match(r'\W*(please |can you |could you )*(drop|delete|insert|update|alter|create|truncate|attach|copy|set|change|remove)\b', q.lower()): return dict(label='Not answered', text='This chat can only read the data, not change it.', rows=[], sql=None)
     p = parse(q); narrow = p and (p[1] or p[2].get('cities') or p[2].get('group') or p[2]['weeks'] != (9, 16)); c = next((k for k, r in CHECKED.items() if re.search(r, q.lower())), None)
     if c and (not narrow or c in ('Q2', 'Q7', 'Q10', 'Q11', 'Q12') and not (p and (p[2].get('cities') or p[2]['weeks'] != (9, 16) or p[1] and p[1][0] != 'city' and c != 'Q12'))) and not ('day' not in q.lower() and 'night' not in q.lower() and c in ('Q6',)):
         s = next(x for x in saved if x['q'] == c); return dict(label='Checked answer', text=f"{s['title']}.", rows=s['rows'], sql=s['sql'], ref=c)

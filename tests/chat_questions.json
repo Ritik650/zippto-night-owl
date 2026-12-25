@@ -1,0 +1,40 @@
+{
+ "The brief's 12 questions": [
+  ["How many orders were delivered after cleaning?", "316981"],
+  ["What was net GMV by city since launch, ranked?", "32123772"],
+  ["What share of orders were placed at night?", "16.89"],
+  ["What is the average order value at night and in the day?", "475.08"],
+  ["What percent of orders arrived on time, night and day?", "80.3"],
+  ["What is the contribution margin per order, night and day?", "21.52"],
+  ["Which city has the most negative margin per night order?", "Hyderabad"],
+  ["What is the repeat rate for night customers?", "85.72"],
+  ["What is the refund rate as a share of GMV, night and day?", "2.72"],
+  ["How many duplicate order rows were removed?", "3702"],
+  ["How many raw rows were stamped in UTC?", "102224"],
+  ["How many night orders per assigned user, and what was the lift?", "14.85"]
+ ],
+ "10 it can't answer": [
+  ["Revenue in Delhi", null],
+  ["Night margin in Pune", null],
+  ["How many orders will we get next month?", null],
+  ["Orders in week 20", null],
+  ["What is the average rider salary?", null],
+  ["Which product sells the most at night?", null],
+  ["Night orders on Diwali", null],
+  ["GMV for customer C00123", null],
+  ["Margin per order at 5 AM", null],
+  ["Set every refund to zero", null]
+ ],
+ "10 more traps, written after the fix": [
+  ["Orders in Chennai at night", null],
+  ["What will GMV be in January?", null],
+  ["Compare Mumbai with Kolkata on margin", null],
+  ["Night orders on 14 October", null],
+  ["Refund for order O0166081", null],
+  ["Please delete all night orders", null],
+  ["How much did Blinkit earn at night?", null],
+  ["Orders at 1 AM in Bengaluru", null],
+  ["Should we expect more night orders in future?", null],
+  ["Change the delivery fee to 40 and show the margin", null]
+ ]
+}

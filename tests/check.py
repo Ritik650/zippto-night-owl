@@ -36,6 +36,7 @@ for name, *p in (('ten break even', m.TEN), ('ten overtake six', m.TRY)): same('
 if Path('core/ask.py').exists():
     from core import ask; saved = json.load(open('outputs/answers.json', encoding='utf8'))
     for q, label, text in L['ask']: r = ask.answer(q, db, saved); same('chat', q, 'right' if r['label'].startswith(label) and text in r['text']+json.dumps(r['rows']) else f"{r['label']}: {r['text'][:80]}", 'right')
+    from tests import eval_chat; same('chat', 'the score on the Ask page is current', eval_chat.score(db) == eval_chat.load('outputs/chat_score.json'), True)
 # 4. things that must hold for margins to add up
 same('integrity', 'store cost spread over orders', round(db.execute('select sum(store_alloc) from orders').fetchone()[0]), 2060800); same('integrity', 'store-nights with no orders', db.execute('select count(*) from store_nights where n=0').fetchone()[0], 0)
 # 5. what the page really shows
