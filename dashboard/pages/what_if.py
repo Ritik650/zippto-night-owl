@@ -36,7 +36,9 @@ with r:
             ('But no store has closed yet.', 'These tests support the plan. They don’t prove it, so four stores go on trial first.')])
 
 need = {x['city']: x['breakeven'] for x in rows}; st.subheader('The 4-week trial')
-ui.say([('What:', 'two stores in Gurugram and two in Hyderabad stay open at night. Everyone pays ₹25.'),
+fee_only = m.total(m.simulate(arms, 'all'))[0]
+ui.say([('Before any store closes:', f"check that its ₹2,300 a night really stops. If {move:.0%} of orders move, the 6 stores need {m.must_stop(arms, move=move):.0%} of that cost to stop to break even, and {m.must_stop(arms, move=move, against=fee_only):.0%} to beat keeping all 16 open at ₹25."),
+        ('What:', 'two stores in Gurugram and two in Hyderabad stay open at night. Everyone pays ₹25.'),
         ('Keep them if', f"they average about 37 paid orders per store a night: {need['Gurugram']:.1f} in Gurugram and {need['Hyderabad']:.1f} in Hyderabad. That needs about {beats:.0%} of orders to move. Four weeks shows the average to within about 1.6 orders."),
         ('Close them if', 'they fall short. If a city is too close to call, run four more weeks, once.'), ('Cost at worst:', f'₹{-worst/1e5:.2f} lakh, if no orders move.')])
 

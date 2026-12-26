@@ -43,6 +43,7 @@ No store has closed yet, so nobody knows how many of its orders would move to th
 ## What it can't tell you
 
 - **How many orders will move.** No store has closed yet, so 80% is an assumption. If none move, the trial costs ₹1.09 lakh and the first 8 weeks end at −₹0.57 lakh.
+- **Whether a closed store's ₹2,300 a night really stops.** The plan counts all of it as saved. If 80% of orders move, the 6 stores need 79% of it to stop to break even, and 50% to beat keeping all 16 open at ₹25.
 - **The plan can still lose money.** With refunds, all discounts and dearer stores together, the 6 stores make −₹1.78 lakh.
 - **Night orders may not all be extra.** Every city launched on the same day, so there is no group without nights to compare with.
 - **The forecast is lightly tested.** It was 2% off over two weeks.
@@ -98,7 +99,7 @@ To build the report PDF, run `python -m playwright install chromium` once, then 
 | [`outputs/answer_table.md`](outputs/answer_table.md) | Each answer next to the query that produced it |
 | [`pipeline/`](pipeline) | `build.py` makes the tables, `dq.py` the data-quality log, `analysis.py` the experiment and forecast, `store_tests.py` tests whether fewer stores could carry the orders, `verify.py` the pandas rebuild |
 | [`core/`](core) | `metrics.py` and `figures.py`: every KPI and every chart, shared by the dashboard and the report. `ask.py` answers the chat |
-| [`dashboard/pages/`](dashboard/pages) | The five dashboard pages. [`app.py`](app.py) starts them |
+| [`dashboard/pages/`](dashboard/pages) | The six dashboard pages. [`app.py`](app.py) starts them |
 | [`tests/`](tests) | `check.py` and the locked numbers it compares against |
 | [`report/`](report) | One file per section, and the PDF |
 | [`docs/AI_LOG.md`](docs/AI_LOG.md) | What AI did, how it was checked and where it was wrong |

@@ -22,8 +22,9 @@ The table assumes 80% of orders move.
 ### Risks
 
 1. **No store has closed yet.** The tests support the plan, but only the trial can show how many orders move. If none do, the trial costs ₹1.09 lakh and the first 8 weeks end at −₹0.57 lakh.
-2. **Harsher costing can push it below zero.** With refunds, all discounts and dearer stores together, the 6 stores make −₹1.78 lakh. They still stay at least ₹5.1 lakh ahead of today in all eight costings.
-3. **Night orders may not all be extra.** Every city launched on the same day, so there is no group without nights to compare with.
+2. **A closed store has to stop costing ₹2,300 a night.** Rent or a fixed shift might carry on. If 80% of orders move, the 6 stores need 79% of that cost to stop to break even, and 50% to beat keeping all 16 open at ₹25. Please confirm this before any store closes.
+3. **Harsher costing can push it below zero.** With refunds, all discounts and dearer stores together, the 6 stores make −₹1.78 lakh. They still stay at least ₹5.1 lakh ahead of today in all eight costings.
+4. **Night orders may not all be extra.** Every city launched on the same day, so there is no group without nights to compare with.
 
 ### The next 4 weeks
 

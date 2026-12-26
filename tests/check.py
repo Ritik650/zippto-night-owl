@@ -33,6 +33,8 @@ for d in L['decision']['totals']:
     for i, x in enumerate((*m.total(m.simulate(arms, 'all', *p)), *m.gain(arms, *p))): same('decision', f'{p} {i}', round(x), d['result_then_gain'][i])
 for x in m.simulate(arms, 'all', m.TEN, m.MOVE): same('decision', x['city'], round(x['pnl']), L['decision']['cities'][x['city']][0]); same('decision', f"{x['city']} orders per store", round(x['per_store_night'], 1), L['decision']['cities'][x['city']][1])
 for name, *p in (('ten break even', m.TEN), ('ten overtake six', m.TRY)): same('decision', name, round(100*m.move_needed(arms, *p), 2), L['decision']['share_needed_pct'][name])
+for move, even, beat in L['must_stop']:
+    for name, want, x in (('to break even', even, 0), ('to beat the fee alone', beat, m.total(m.simulate(arms, 'all'))[0])): same('decision', f'closed-store cost that must stop {name}, if {move} move', round(100*m.must_stop(arms, move=move, against=x), 1), want)
 if Path('core/ask.py').exists():
     from core import ask; saved = json.load(open('outputs/answers.json', encoding='utf8'))
     for q, label, text in L['ask']: r = ask.answer(q, db, saved); same('chat', q, 'right' if r['label'].startswith(label) and text in r['text']+json.dumps(r['rows']) else f"{r['label']}: {r['text'][:80]}", 'right')
@@ -51,6 +53,8 @@ for p in sorted(Path('dashboard/pages').glob('*.py')):          # every page mus
 # the 12 answers and their queries must be on the live link, not only in the PDF
 t = AppTest.from_file(str(Path('dashboard/pages/report.py').resolve()), default_timeout=90).run(); words = ' '.join(x.value for x in t.markdown); same('screen', 'queries on the Memo and 12 answers page', len(t.code), 12)
 for x in L['memo_page']: same('screen', f'Memo and 12 answers page: {x}', 'present' if x in words else 'missing', 'present')
+# the plan's biggest condition must be on the live Decision page, not only in the PDF
+t = AppTest.from_file(str(Path('dashboard/pages/what_if.py').resolve()), default_timeout=90).run(); same('screen', 'Decision page says how much store cost must stop', 'need 79% of that cost to stop to break even, and 50%' in ' '.join(x.proto.body for x in t.get('html')), True)
 # a question longer than the chat box allows can't be sent, and nothing says so
 if Path('core/ask.py').exists():
     box = AppTest.from_file(str(Path('dashboard/pages/ask_the_data.py').resolve()), default_timeout=90).run().chat_input[0].proto.max_chars

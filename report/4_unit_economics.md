@@ -86,3 +86,5 @@ Nobody has tested it, so I don’t count any saving in the plan. The test is che
 <!-- chart:stress -->
 
 At 80%, the 6 stores make money in seven of the eight costings. With refunds, all discounts and dearer stores together they lose ₹1.78 lakh. The improvement is sturdier: whatever share moves, they stay at least ₹5.1 lakh ahead of today in all eight.
+
+**All of this needs the closed stores’ cost to stop.** The plan counts ₹12.88 lakh saved in 8 weeks, ₹2,300 a night for each of the 10 stores it closes. Rent or a fixed shift might carry on. At 80%, 79% of it must stop for the 6 stores to break even, and 50% to beat keeping all 16 open at ₹25.

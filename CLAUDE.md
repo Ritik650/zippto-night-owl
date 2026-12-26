@@ -68,6 +68,7 @@ Run everything from the repo root.
 ## Claims we don't make
 
 - "Nights will be profitable" or "the plan can't lose." As the brief costs it, six stores make +₹2.72 lakh if 80% of a closed store's orders move and +₹0.52 lakh if none do. But the trial costs up to ₹1.09 lakh, so if no order moves the first 8 weeks end at −₹0.57 lakh. Refunds, all discounts and dearer stores together take the six stores to −₹1.78 lakh at 80%. What holds up is the lead over today: at least ₹5.1 lakh for the six stores in all eight costings, whatever share moves.
+- "Six stores make +₹2.72 lakh," without the condition. A closed store's ₹2,300 a night has to really stop. At 80%, 79% of it must stop to break even, and 50% to beat keeping all 16 open at ₹25.
 - "Gurugram and Hyderabad work with two stores each." At 80% they add about ₹0.2 lakh, which can't be told apart from zero. They are a trial.
 - "80% of orders will move." No store has closed. It is an assumption, and the trial measures it.
 - "The control group shows what each city would earn." Its orders share store cost with free-delivery orders. Use `simulate()` instead.

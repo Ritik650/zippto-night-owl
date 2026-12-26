@@ -66,6 +66,10 @@ def move_needed(arms, stores, against=0):
     """Share of orders that must move for this plan to make `against` rupees. The result is a straight line in `move`, so two points give it."""
     a, b = (total(simulate(arms, 'all', stores, x))[0]-against for x in (0, 1)); return -a/(b-a)
 
+def must_stop(arms, stores=KEEP, move=MOVE, against=0):
+    """Share of the closed stores' cost that has to really stop for this plan to make `against` rupees. Every other result counts all of it as saved."""
+    return 1-(total(simulate(arms, 'all', stores, move))[0]-against)/(2300*NIGHTS*sum(STORES-stores[c] for c in CITIES))
+
 def gain(arms, stores=KEEP, move=MOVE):
     """The plan minus today, with its 95% range. The same control customers are in both, so their errors partly cancel."""
     a = {(r['city'], r['grp']): r for r in arms}; d = v = 0
